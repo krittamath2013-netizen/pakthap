@@ -82,7 +82,7 @@
 <body>
 <header>
   <h1>แบบคัดกรองการดื่มสุราแบบเสี่ยงและแบบอันตราย <span class="tag">AUDIT</span></h1>
-  <p>โครงการ “พักตับ ยืดชีวิต” · แบบ B2-C (NIDA 18 พ.ย. 69) อายุ 15 ปีขึ้นไป · 10 ข้อ ใช้เวลาประมาณ 3 นาที · ทราบผลทันที</p>
+  <p>โครงการ “พักตับ ยืดชีวิต” · ข้อมูลพื้นฐาน C1 + แบบ B2-C (NIDA 18 พ.ย. 69) · อายุ 15 ปีขึ้นไป · ใช้เวลาประมาณ 5 นาที · ทราบผลทันที</p>
 </header>
 <div class="staffbar" id="staffBar"></div>
 <div class="bar"><span id="progTxt">ตอบแล้ว 0</span><div class="track"><div class="fill" id="progFill"></div></div></div>
@@ -112,17 +112,32 @@
   </section>
 
   <section class="card" id="secPerson">
-    <h2>ข้อมูลผู้รับการคัดกรอง</h2>
+    <h2>ผู้รับการคัดกรอง</h2>
     <div class="fld" id="fName"><label class="f" for="name">ชื่อ–สกุล</label><input type="text" id="name" autocomplete="name" maxlength="80"></div>
     <div class="fld" id="fPhone"><label class="f" for="phone">เบอร์โทรศัพท์</label><input type="tel" id="phone" inputmode="tel" autocomplete="tel" maxlength="12" placeholder="0812345678"></div>
-    <div class="q" data-req="sex" style="border-top:0;padding-bottom:0"><div class="t" style="font-weight:600">เพศ</div>
-      <div class="opts"><label><input type="radio" name="sex" value="1"><span>ชาย</span></label><label><input type="radio" name="sex" value="2"><span>หญิง</span></label><label><input type="radio" name="sex" value="3"><span>อื่น ๆ</span></label></div></div>
-    <div class="row">
-      <div class="fld" id="fAge"><label class="f" for="age">อายุ (ปี)</label><input type="number" id="age" min="15" max="100" inputmode="numeric"></div>
-      <div class="fld" id="fMoo"><label class="f" for="moo">หมู่ที่</label><select id="moo"></select></div>
-    </div>
-    <div class="fld"><label class="f" for="vil">ชื่อหมู่บ้าน</label><input type="text" id="vil" maxlength="80" list="vilList" placeholder="เช่น บ้านโนนสูง"><datalist id="vilList"></datalist></div>
     <input type="text" class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  </section>
+
+  <section class="card" id="secC1">
+    <h2>ข้อมูลพื้นฐาน (C1)</h2>
+    <p class="sub">จังหวัด อำเภอ ตำบล และภาค ระบบเติมจากพื้นที่ให้อัตโนมัติ</p>
+    <div class="row">
+      <div class="fld" id="fMoo"><label class="f" for="moo">หมู่ที่</label><select id="moo"></select></div>
+      <div class="fld" style="flex:2"><label class="f" for="vil">ชื่อหมู่บ้าน</label><input type="text" id="vil" maxlength="80" list="vilList" placeholder="เช่น บ้านโนนสูง"><datalist id="vilList"></datalist></div>
+    </div>
+    <div class="q" data-req="municipality"><div class="t"><span class="no">C105</span>เขตการปกครอง</div><div class="opts" id="oMun"></div></div>
+    <div class="q" data-req="sex"><div class="t"><span class="no">C106</span>เพศ</div><div class="opts v" id="oSex"></div>
+      <input type="text" class="other" id="sexOther" placeholder="โปรดระบุ" style="display:none;margin-top:6px"></div>
+    <div class="q" data-req="birth"><div class="t"><span class="no">C107</span>วัน เดือน ปีเกิด (ตามบัตรประชาชน, ปี พ.ศ.) <span id="ageTxt" style="color:var(--orange);font-weight:600"></span></div>
+      <div class="row"><select id="bD"></select><select id="bM"></select><select id="bY"></select></div></div>
+    <div class="q" data-req="religion"><div class="t"><span class="no">C108</span>ศาสนา</div><div class="opts v" id="oRel"></div>
+      <input type="text" class="other" id="relOther" placeholder="โปรดระบุ" style="display:none;margin-top:6px"></div>
+    <div class="q" data-req="edu"><div class="t"><span class="no">C109</span>ระดับการศึกษา “ล่าสุด” (กำลังศึกษาให้ระบุระดับที่กำลังศึกษา / จบแล้วให้ระบุวุฒิสูงสุด)</div>
+      <select id="edu"><option value="">— เลือก —</option></select>
+      <input type="text" class="other" id="eduOther" placeholder="โปรดระบุ" style="display:none;margin-top:6px"></div>
+    <div class="fld"><label class="f" for="c110"><span class="no" style="color:var(--orange);font-weight:700">C110</span> ชื่อหมู่บ้าน / องค์กร / หน่วยงาน / สถานศึกษาที่สังกัด <span style="font-weight:400;color:var(--ink2);font-size:13px">(เว้นว่าง = ใช้หมู่บ้านด้านบน)</span></label><input type="text" id="c110" maxlength="120"></div>
+    <div class="q" data-req="orgType"><div class="t"><span class="no">C111</span>ประเภทหน่วยงานที่ผู้ตอบสังกัด</div>
+      <select id="org"><option value="">— เลือก —</option></select></div>
   </section>
 
   <section class="card" id="secAudit">
@@ -141,7 +156,7 @@
   <div class="sc" id="okScore"></div><div style="font-size:13px;color:var(--ink2)">คะแนน AUDIT (เต็ม 40)</div>
   <div class="grp" id="okGroup"></div>
   <div class="adv" id="okAdv"></div>
-  <a class="btn-p" id="toA2" style="display:block;text-decoration:none;margin-top:14px;background:var(--navy)">📋 ทำแบบสำรวจความรอบรู้ (A2) ต่อ</a>
+  <a class="btn-p" id="toA2" style="display:block;text-decoration:none;margin-top:14px;background:var(--navy)">📋 ทำแบบสำรวจความรอบรู้ (A2) ต่อ — ไม่ต้องกรอกข้อมูลพื้นฐานซ้ำ</a>
   <div class="acts"><button class="btn-g" id="home">หน้าแรก</button><button class="btn-p" id="next">คัดกรองคนถัดไป</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
@@ -169,10 +184,19 @@
     const note=i===2?`<div class="sd" style="margin:6px 0 8px">${Q.auditQ3Note.join('<br>')}</div>`:'';
     return `<div class="q" data-req="${q[0]}"><div class="t"><span class="no">${i+1}.</span>${q[1]}</div>${note}${rq(q[0],q[3])}</div>`+(i===0?'<div class="skipnote" id="skipNote">ท่านตอบว่าไม่เคยดื่มในช่วง 3 เดือนที่ผ่านมา — ไม่ต้องตอบข้อ 2–10 กดส่งได้เลย</div>':'');
   }).join('');
+  const ro=(name,list)=>list.map((l,k)=>`<label><input type="radio" name="${name}" value="${k+1}"><span>${l}</span></label>`).join('');
+  $('oMun').innerHTML=ro('municipality',Q.municipality); $('oSex').innerHTML=ro('sex',Q.sex); $('oRel').innerHTML=ro('religion',Q.religion);
+  $('edu').innerHTML+=Q.edu.map((e,k)=>`<option value="${k+1}">${k+1}) ${e}</option>`).join('');
+  $('org').innerHTML+=Q.orgType.map((e,k)=>`<option value="${k+1}">(${k+1}) ${e}</option>`).join('');
+  const MTH=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'], yNow=new Date().getFullYear()+543;
+  $('bD').innerHTML='<option value="">วัน</option>'+Array.from({length:31},(_,k)=>`<option>${k+1}</option>`).join('');
+  $('bM').innerHTML='<option value="">เดือน</option>'+MTH.map((m,k)=>`<option value="${k+1}">${m}</option>`).join('');
+  $('bY').innerHTML='<option value="">ปี พ.ศ.</option>'+Array.from({length:90},(_,k)=>`<option>${yNow-15-k}</option>`).join('');
+  function ageOf(){const d=+$('bD').value,m=+$('bM').value,y=+$('bY').value;if(!d||!m||!y)return null;const n=new Date();let a=n.getFullYear()-(y-543);if((n.getMonth()+1)*100+n.getDate()<m*100+d)a--;return a;}
   $('moo').innerHTML='<option value="">เลือก</option>'+Array.from({length:30},(_,i)=>`<option value="${i+1}">หมู่ ${i+1}</option>`).join('')+'<option value="0">ไม่ทราบ</option>';
 
   const reqEls=()=>[...document.querySelectorAll('#frm [data-req]')].filter(e=>!e.classList.contains('skip'));
-  const answered=k=>!!radio(k);
+  const answered=k=>k==='birth'?ageOf()!==null:k==='edu'?!!$('edu').value:k==='orgType'?!!$('org').value:!!radio(k);
   function progress(){const els=reqEls(),d=els.filter(e=>answered(e.dataset.req)).length;$('progTxt').textContent=`ตอบแล้ว ${d}/${els.length}`;$('progFill').style.width=(d/els.length*100)+'%';}
   function skip(){const never=radio('B2C01')==='0';
     document.querySelectorAll('#items .q').forEach((e,i)=>{if(i>=1){e.classList.toggle('skip',never);if(never){e.classList.remove('err');e.querySelectorAll('input').forEach(x=>x.checked=false)}}});
@@ -210,24 +234,31 @@
     const bad=[];
     if($('name').value.trim().length<2) bad.push($('fName'));
     if(!/^0\d{8,9}$/.test($('phone').value.replace(/\D/g,''))) bad.push($('fPhone'));
-    const age=Number($('age').value); if(!(age>=15&&age<=100)) bad.push($('fAge'));
     if($('moo').value==='') bad.push($('fMoo'));
     reqEls().forEach(e=>{if(!answered(e.dataset.req)) bad.push(e)});
     bad.forEach(e=>e.classList.add('err'));
-    if(bad.length){scrollTo(bad[0]);toast(bad[0]===$('fPhone')?'เบอร์โทรต้องเป็นตัวเลข 9–10 หลัก ขึ้นต้นด้วย 0':bad[0]===$('fAge')?'อายุต้องอยู่ระหว่าง 15–100 ปี':`ยังไม่ครบ ${bad.length} ช่อง (ไฮไลต์สีแดง)`);return false}
+    const ag=ageOf(); if(ag!==null&&ag<15){const e=document.querySelector('[data-req="birth"]');e.classList.add('err');bad.unshift(e);toast('แบบนี้สำหรับผู้มีอายุ 15 ปีขึ้นไป');scrollTo(e);return false}
+    if(bad.length){scrollTo(bad[0]);toast(bad[0]===$('fPhone')?'เบอร์โทรต้องเป็นตัวเลข 9–10 หลัก ขึ้นต้นด้วย 0':`ยังไม่ครบ ${bad.length} ช่อง (ไฮไลต์สีแดง)`);return false}
     return true;
   }
   function collect(){const audit={};Q.audit.concat(Q.auditQ2).forEach(q=>{const v=radio(q[0]);if(v!=='')audit[q[0]]=Number(v)});
     return {consent:$('consent').checked,contact:$('contact').checked,key:KEY,areaId:areaId(),name:$('name').value.trim(),phone:$('phone').value,
-      sex:radio('sex'),age:Number($('age').value),moo:$('moo').value,villageName:$('vil').value.trim(),audit};}
+      municipality:radio('municipality'),sex:radio('sex'),sexOther:$('sexOther').value.trim(),birthD:$('bD').value,birthM:$('bM').value,birthY:$('bY').value,
+      religion:radio('religion'),religionOther:$('relOther').value.trim(),edu:$('edu').value,eduOther:$('eduOther').value.trim(),
+      village:$('c110').value.trim(),orgType:$('org').value,moo:$('moo').value,villageName:$('vil').value.trim(),audit};}
   function reset(){
     document.querySelectorAll('#frm input[type=radio]').forEach(i=>i.checked=false);
-    ['name','phone','age','vil','moo'].forEach(id=>$(id).value='');
+    ['name','phone','vil','moo','bD','bM','bY','edu','org','c110','sexOther','relOther','eduOther'].forEach(id=>$(id).value='');
+    ['sexOther','relOther','eduOther'].forEach(id=>$(id).style.display='none'); $('ageTxt').textContent='';
     document.querySelectorAll('#frm .err,#frm .skip,#skipNote').forEach(e=>e.classList.remove('err','skip','on'));
     $('contact').checked=true; progress(); window.scrollTo(0,0);
   }
   $('frm').addEventListener('change',e=>{const t=e.target;
     if(t.name==='B2C01') skip();
+    if(t.name==='sex') $('sexOther').style.display=t.value==='5'?'':'none';
+    if(t.name==='religion') $('relOther').style.display=t.value==='5'?'':'none';
+    if(t.id==='edu') $('eduOther').style.display=t.value==='10'?'':'none';
+    if(['bD','bM','bY'].includes(t.id)){const a=ageOf();$('ageTxt').textContent=a===null?'':`· อายุ ${a} ปี`;}
     if(t.id==='moo'&&!$('vil').value.trim()){const h=VIL.find(v=>v[1]===Number(t.value));if(h)$('vil').value=h[2];}
     const q=t.closest('.q,.fld'); if(q) q.classList.remove('err');
     if(t.id==='consent') $('secConsent').classList.remove('err');

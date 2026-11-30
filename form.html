@@ -99,7 +99,7 @@
   <div class="fp-scroll" id="fpScroll">
     <div class="bar"><span id="fpProgTxt">0/0</span><div class="track"><div class="fill" id="fpProgFill"></div></div></div>
     <main>
-      <div class="card" id="fpRefBox" style="display:none;background:#eef3ff;border-color:#c9d6f2;padding:10px 14px;font-size:14.5px">🔗 แบบสำรวจนี้เชื่อมกับผลคัดกรองการดื่ม รหัส <b id="fpRefTxt"></b></div>
+      <div class="card" id="fpRefBox" style="display:none;background:#eef3ff;border-color:#c9d6f2;padding:10px 14px;font-size:14.5px">🔗 แบบสำรวจนี้เชื่อมกับผลคัดกรองการดื่ม รหัส <b id="fpRefTxt"></b> — ใช้ข้อมูลพื้นฐานจากแบบคัดกรอง ไม่ต้องกรอกตอนที่ 3 ซ้ำ</div>
       <section class="card consent" id="fpSecConsent">
         <h2>คำชี้แจงและความยินยอม</h2>
         <p>แบบสอบถามนี้จัดทำเพื่อสำรวจความรอบรู้ด้านสุขภาพเกี่ยวกับเครื่องดื่มแอลกอฮอล์ ภายใต้โครงการ “พักตับ ยืดชีวิต”</p>
@@ -166,7 +166,7 @@
         </div>
       </section>
 
-      <section class="card">
+      <section class="card" id="fpSecC1">
         <h2>ตอนที่ 3 ข้อมูลพื้นฐาน</h2>
         <div class="row">
           <div><label class="f" for="fpProvince">24. จังหวัด</label><input type="text" id="fpProvince"></div>
@@ -244,7 +244,8 @@ window.FormPanel = (function(){
     $('fpBirthY').innerHTML='<option value="">ปี พ.ศ.</option>'+Array.from({length:90},(_,i)=>`<option>${yNow-10-i}</option>`).join('');
   }
 
-  const reqKeys = () => [...document.querySelectorAll('#fp [data-req]')].map(e=>e.dataset.req);
+  const reqAll = () => [...document.querySelectorAll('#fp [data-req]')].filter(e=>!e.closest('#fpSecC1.off'));
+  const reqKeys = () => reqAll().map(e=>e.dataset.req);
   function answered(k){
     if(k==='edu') return !!$('fpO_edu').value;
     if(k==='orgType') return !!$('fpO_orgType').value;
@@ -310,7 +311,7 @@ window.FormPanel = (function(){
     $('fpSecConsent').classList.remove('err');
     if(!$('fpConsent').checked){$('fpSecConsent').classList.add('err');scrollTo($('fpSecConsent'));toast('กรุณายืนยันความยินยอมก่อนตอบแบบสอบถาม');return false}
     if(!$('fpArea').value){scrollTo($('fpSecArea'));toast('กรุณาเลือกพื้นที่');return false}
-    const miss=[...document.querySelectorAll('#fp [data-req]')].filter(e=>!answered(e.dataset.req));
+    const miss=reqAll().filter(e=>!answered(e.dataset.req));
     miss.forEach(e=>e.classList.add('err'));
     if(miss.length){scrollTo(miss[0]);toast(`ยังไม่ได้ตอบ ${miss.length} ข้อ (ไฮไลต์สีแดง)`);return false}
     return true;
@@ -318,7 +319,9 @@ window.FormPanel = (function(){
   // ?ref=N22-S0001 — มาจากหน้าคัดกรอง AUDIT (ใช้ครั้งเดียว ล้างเมื่อเริ่มคนถัดไป)
   let REF=(new URLSearchParams(location.search).get('ref')||'').toUpperCase().replace(/[^A-Z0-9-]/g,'');
   if(!/^[A-Z]\d{2}-S\d{4}$/.test(REF)) REF='';
-  function showRef(){ const b=document.getElementById('fpRefBox'); if(!b) return; b.style.display=REF?'':'none'; if(REF) document.getElementById('fpRefTxt').textContent=REF; }
+  // มาจากหน้าคัดกรอง → ข้อมูลพื้นฐาน C1 ใช้จากผลคัดกรอง ไม่ต้องกรอกซ้ำ
+  function showRef(){ const b=document.getElementById('fpRefBox'); if(!b) return; b.style.display=REF?'':'none'; if(REF) document.getElementById('fpRefTxt').textContent=REF;
+    const c=document.getElementById('fpSecC1'); if(c){ c.classList.toggle('off',!!REF); c.style.display=REF?'none':''; } if(typeof progress==='function') progress(); }
   setTimeout(showRef,0);
   function reset(){
     REF=''; showRef();
@@ -364,7 +367,7 @@ window.FormPanel = (function(){
           $('fpOk').classList.add('on');
           if(cfg.onSaved) cfg.onSaved(r);
         })
-        .withFailureHandler(err=>{b.disabled=false;b.textContent=cfg.key?'ส่งแบบสำรวจ':'ส่งแบบสอบถาม';toast('ส่งไม่สำเร็จ: '+(err.message||err))})
+        .withFailureHandler(err=>{b.disabled=false;b.textContent=cfg.key?'ส่งแบบสำรวจ':'ส่งแบบสอบถาม';if(/รหัสคัดกรอง/.test(err.message||'')){REF='';showRef();}toast('ส่งไม่สำเร็จ: '+(err.message||err))})
         .submitResponse(collect());
     };
     $('fpNext').onclick=()=>{$('fpOk').classList.remove('on');reset()};

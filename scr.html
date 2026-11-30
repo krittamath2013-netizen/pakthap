@@ -152,7 +152,7 @@
 (function(){
 const $=id=>document.getElementById(id);
 const KEY=STAFF_KEY.get(); if(!KEY){ location.replace('login.html?next=scr.html'); return; }
-const G=Q.auditGroups.map(g=>g.replace(/\s*\(.*\)/,'')), ST=Q.intvStatus, SEX=['','ชาย','หญิง','อื่น ๆ'];
+const G=Q.auditGroups.map(g=>g.replace(/\s*\(.*\)/,'')), ST=Q.intvStatus, SEX=['',...Q.sex];
 const auG=x=>x>=Q.auditCut[2]?3:x>=Q.auditCut[1]?2:x>=Q.auditCut[0]?1:0;
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const nf=n=>Number(n).toLocaleString('th-TH'), pc=(a,b)=>b?(a/b*100).toFixed(1):'0.0', f2=x=>(+x).toFixed(2);
@@ -280,7 +280,10 @@ function renderAna(S){
   h+=`<p class="narr">จากตารางที่ ${T} ผู้รับการคัดกรอง ${nf(n)} คน อยู่ในกลุ่มเสี่ยงต่ำ ร้อยละ ${pc(gN[0],n)} ดื่มแบบเสี่ยง ร้อยละ ${pc(gN[1],n)} ดื่มแบบอันตราย ร้อยละ ${pc(gN[2],n)} และน่าจะติดสุรา ร้อยละ ${pc(gN[3],n)} รวมผู้ที่ควรได้รับการดูแล (≥ 8 คะแนน) ${nf(risk)} คน คิดเป็นร้อยละ ${pc(risk,n)} คะแนนเฉลี่ย ${f2(STAT.mean(sc))} คะแนน</p>`;
   // 2 จำแนกตามปัจจัย + chi-square (เสี่ยงต่ำ vs ≥ 8)
   const AGE=['15–19 ปี','20–39 ปี','40–59 ปี','60 ปีขึ้นไป'], ag=a=>a<20?0:a<40?1:a<60?2:3;
-  const F=[['เพศ',SEX.slice(1).map((l,k)=>[l,r=>r.sex===k+1])],['กลุ่มอายุ',AGE.map((l,k)=>[l,r=>ag(r.age)===k])]];
+  const EDU=[['ประถมศึกษาหรือต่ำกว่า',[1,2]],['มัธยมศึกษา',[3,4]],['ปวช./ปวส./อนุปริญญา',[5,6]],['ปริญญาตรีขึ้นไป',[7,8,9]],['อื่น ๆ',[10]]];
+  const F=[['เพศ',SEX.slice(1).map((l,k)=>[l,r=>r.sex===k+1])],['กลุ่มอายุ',AGE.map((l,k)=>[l,r=>ag(r.age)===k])],
+    ['ระดับการศึกษา',EDU.map(([l,v])=>[l,r=>v.includes(r.p.edu)])],['เขตการปกครอง',Q.municipality.map((l,k)=>[l,r=>r.p.mun===k+1])],
+    ['ศาสนา',Q.religion.map((l,k)=>[l,r=>r.p.rel===k+1])]];
   const ar=[...new Set(L.map(r=>r.A[0]))].sort();
   const vils=[...new Set(L.map(r=>r.moo))].sort((a,b)=>a-b);
   if(ar.length===1&&vils.length>1) F.push(['หมู่บ้าน',vils.map(m=>{const nm={};L.filter(r=>r.moo===m&&r.vil).forEach(r=>nm[r.vil]=(nm[r.vil]||0)+1);const b=Object.keys(nm).sort((x,y)=>nm[y]-nm[x])[0];
