@@ -290,6 +290,7 @@
       <li><a href="./" target="_blank"><svg class="ic"><use href="#i-home"/></svg>หน้าแรกสาธารณะ</a></li>
       <li><a href="form.html" target="_blank"><svg class="ic"><use href="#i-phone"/></svg>ฟอร์มสำหรับประชาชน</a></li>
       <li><a href="qr.html" target="_blank"><svg class="ic"><use href="#i-target"/></svg>QR Code รายพื้นที่</a></li>
+      <li><a id="menuPw"><svg class="ic"><use href="#i-target"/></svg>เปลี่ยนรหัสผ่าน</a></li>
       <li><a id="menuLogout"><svg class="ic"><use href="#i-refresh"/></svg>ออกจากระบบ</a></li>
     </ul>
   </aside>
@@ -1798,7 +1799,43 @@ $('tbody').addEventListener('click',e=>{const b=e.target.closest('.rowrec'); if(
 }
 
 $('menuLogout').onclick=()=>{ STAFF_KEY.clear(); location.href='login.html'; };
+document.addEventListener('DOMContentLoaded',function(){
+  const d=$('pwDlg'), m=$('pwMsg');
+  $('menuPw').onclick=()=>{ $('pwNew').value=''; $('pwNew2').value=''; m.textContent=''; m.style.color='#c0392b';
+    $('pwWho').textContent=(RAW&&RAW.role==='area')?'· พื้นที่ '+RAW.areaId:'· แอดมิน'; d.style.display='flex'; setTimeout(()=>$('pwNew').focus(),50); };
+  $('pwCancel').onclick=()=>{ d.style.display='none'; };
+  $('pwShow').onchange=e=>{ $('pwNew').type=$('pwNew2').type=e.target.checked?'text':'password'; };
+  $('pwSave').onclick=()=>{
+    const a=$('pwNew').value.trim(), b=$('pwNew2').value.trim();
+    if(a.length<6||a.length>30){ m.textContent='รหัสผ่านต้องยาว 6–30 ตัวอักษร'; return; }
+    if(/\s/.test(a)){ m.textContent='รหัสผ่านต้องไม่มีช่องว่าง'; return; }
+    if(a!==b){ m.textContent='รหัสผ่านทั้งสองช่องไม่ตรงกัน'; return; }
+    const btn=$('pwSave'); btn.disabled=true; btn.textContent='กำลังบันทึก…';
+    google.script.run.withSuccessHandler(()=>{ STAFF_KEY.set(a); btn.disabled=false; btn.textContent='บันทึกรหัสใหม่';
+        m.style.color='#1f8a3a'; m.textContent='เปลี่ยนรหัสผ่านแล้ว ใช้รหัสใหม่ในการเข้าสู่ระบบครั้งต่อไป'; setTimeout(()=>{ d.style.display='none'; location.reload(); },1500); })
+      .withFailureHandler(e=>{ btn.disabled=false; btn.textContent='บันทึกรหัสใหม่'; m.textContent=e.message||String(e); })
+      .changePassword(STAFF_KEY.get(), a);
+  };
+});
 load();
 </script>
+<div id="pwDlg" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:200;align-items:center;justify-content:center;padding:16px">
+ <div style="background:#fff;border-radius:16px;max-width:400px;width:100%;overflow:hidden;font-size:15px">
+  <div style="background:#1f3c88;color:#fff;padding:12px 16px;font-weight:700;border-bottom:4px solid #ffc727">🔑 เปลี่ยนรหัสผ่าน <span id="pwWho" style="font-weight:400;opacity:.85"></span></div>
+  <div style="padding:14px 16px">
+   <label style="display:block;font-size:13px;color:#5f6672;margin:0 0 4px">รหัสผ่านใหม่ (6–30 ตัว ไม่มีช่องว่าง)</label>
+   <input id="pwNew" type="password" autocomplete="new-password" style="width:100%;font:inherit;padding:9px 11px;border:1px solid #d6deea;border-radius:9px">
+   <label style="display:block;font-size:13px;color:#5f6672;margin:10px 0 4px">ยืนยันรหัสผ่านใหม่</label>
+   <input id="pwNew2" type="password" autocomplete="new-password" style="width:100%;font:inherit;padding:9px 11px;border:1px solid #d6deea;border-radius:9px">
+   <label style="display:flex;gap:6px;align-items:center;font-size:13px;color:#5f6672;margin-top:8px"><input type="checkbox" id="pwShow"> แสดงรหัสผ่าน</label>
+   <div id="pwMsg" style="font-size:13.5px;color:#c0392b;min-height:20px;margin-top:6px"></div>
+   <div style="font-size:12.5px;color:#5f6672">เปลี่ยนแล้วรหัสเดิมใช้ไม่ได้ทันที — แจ้งรหัสใหม่ให้ผู้ใช้ในพื้นที่ที่ใช้รหัสเดียวกันด้วย</div>
+  </div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid #e3e8f0">
+   <button id="pwCancel" style="font:inherit;font-weight:600;border:1px solid #c9d6f2;background:#fff;color:#1f3c88;border-radius:9px;padding:8px 14px;cursor:pointer">ยกเลิก</button>
+   <button id="pwSave" style="font:inherit;font-weight:600;border:0;background:#1f3c88;color:#fff;border-radius:9px;padding:8px 14px;cursor:pointer">บันทึกรหัสใหม่</button>
+  </div>
+ </div>
+</div>
 </body>
 </html>
