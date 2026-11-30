@@ -1072,13 +1072,24 @@ window.Report = (function(){
   <div class="fp-scroll" id="fpScroll">
     <div class="bar"><span id="fpProgTxt">0/0</span><div class="track"><div class="fill" id="fpProgFill"></div></div></div>
     <main>
-      <div class="card" id="fpRefBox" style="display:none;background:#eef3ff;border-color:#c9d6f2;padding:10px 14px;font-size:14.5px">🔗 แบบสำรวจนี้เชื่อมกับผลคัดกรองการดื่ม รหัส <b id="fpRefTxt"></b> — ใช้ข้อมูลพื้นฐานจากแบบคัดกรอง ไม่ต้องกรอกตอนที่ 3 ซ้ำ</div>
+      <section class="card" id="fpRefBox" style="background:#eef3ff;border-color:#c9d6f2">
+        <div id="fpRefOn" style="display:none;font-size:14.5px">🔗 เชื่อมกับผลคัดกรองการดื่ม รหัส <b id="fpRefTxt"></b> — ใช้ข้อมูลพื้นฐาน (C1) จากแบบคัดกรอง ไม่ต้องกรอกซ้ำ <a href="#" id="fpRefChg" style="margin-left:6px">เปลี่ยนรหัส</a></div>
+        <div id="fpRefOff">
+          <h2 style="margin-bottom:4px">รหัสคัดกรอง AUDIT</h2>
+          <p class="sub" style="margin:0 0 8px">แบบสำรวจความรอบรู้ (A2) ทำต่อจากแบบคัดกรองการดื่ม — ข้อมูลพื้นฐานกรอกครั้งเดียวที่แบบคัดกรอง</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input type="text" id="fpRefIn" placeholder="เช่น N22-S0001" autocomplete="off" style="flex:1;width:auto;min-width:150px;text-transform:uppercase">
+            <button type="button" class="btn-g" id="fpRefGo">ใช้รหัสนี้</button>
+          </div>
+          <p style="margin:10px 0 0;font-size:14.5px">ยังไม่ได้คัดกรอง? <a id="fpToAudit" href="audit.html">🍺 ทำแบบคัดกรองการดื่ม (AUDIT) ก่อน</a></p>
+        </div>
+      </section>
       <section class="card consent" id="fpSecConsent">
         <h2>คำชี้แจงและความยินยอม</h2>
         <p>แบบสอบถามนี้จัดทำเพื่อสำรวจความรอบรู้ด้านสุขภาพเกี่ยวกับเครื่องดื่มแอลกอฮอล์ ภายใต้โครงการ “พักตับ ยืดชีวิต”</p>
         <ul>
           <li>การตอบแบบสอบถามเป็นไปโดยสมัครใจ ท่านหยุดตอบได้ทุกเมื่อ</li>
-          <li>ไม่มีการเก็บชื่อ–นามสกุล หรือเลขบัตรประชาชน</li>
+          <li>แบบสอบถามนี้ไม่ถามชื่อ–นามสกุล หรือเลขบัตรประชาชน (เชื่อมกับแบบคัดกรองด้วยรหัสคัดกรองเท่านั้น)</li>
           <li>ข้อมูลจะนำเสนอในภาพรวมเท่านั้น และใช้เพื่อพัฒนางานสาธารณสุขในชุมชน</li>
         </ul>
         <label class="ck"><input type="checkbox" id="fpConsent"> ข้าพเจ้าเข้าใจคำชี้แจง และยินยอมตอบแบบสอบถามนี้</label>
@@ -1284,6 +1295,8 @@ window.FormPanel = (function(){
     $('fpSecConsent').classList.remove('err');
     if(!$('fpConsent').checked){$('fpSecConsent').classList.add('err');scrollTo($('fpSecConsent'));toast('กรุณายืนยันความยินยอมก่อนตอบแบบสอบถาม');return false}
     if(!$('fpArea').value){scrollTo($('fpSecArea'));toast('กรุณาเลือกพื้นที่');return false}
+    if(!REF){scrollTo($('fpRefBox'));toast('กรุณาใส่รหัสคัดกรอง AUDIT ก่อน (หรือทำแบบคัดกรองก่อน)');return false}
+    if(REF.slice(0,3)!==$('fpArea').value){scrollTo($('fpRefBox'));toast('รหัสคัดกรองเป็นของพื้นที่ '+REF.slice(0,3)+' ไม่ตรงกับพื้นที่ที่เลือก');return false}
     const miss=reqAll().filter(e=>!answered(e.dataset.req));
     miss.forEach(e=>e.classList.add('err'));
     if(miss.length){scrollTo(miss[0]);toast(`ยังไม่ได้ตอบ ${miss.length} ข้อ (ไฮไลต์สีแดง)`);return false}
@@ -1293,11 +1306,21 @@ window.FormPanel = (function(){
   let REF=(new URLSearchParams(location.search).get('ref')||'').toUpperCase().replace(/[^A-Z0-9-]/g,'');
   if(!/^[A-Z]\d{2}-S\d{4}$/.test(REF)) REF='';
   // มาจากหน้าคัดกรอง → ข้อมูลพื้นฐาน C1 ใช้จากผลคัดกรอง ไม่ต้องกรอกซ้ำ
-  function showRef(){ const b=document.getElementById('fpRefBox'); if(!b) return; b.style.display=REF?'':'none'; if(REF) document.getElementById('fpRefTxt').textContent=REF;
-    const c=document.getElementById('fpSecC1'); if(c){ c.classList.toggle('off',!!REF); c.style.display=REF?'none':''; } if(typeof progress==='function') progress(); }
+  function showRef(){ const b=document.getElementById('fpRefBox'); if(!b) return;
+    document.getElementById('fpRefOn').style.display=REF?'':'none'; document.getElementById('fpRefOff').style.display=REF?'none':'';
+    if(REF) document.getElementById('fpRefTxt').textContent=REF;
+    const ar=document.getElementById('fpArea'), a=document.getElementById('fpToAudit'); if(a) a.href='audit.html'+(ar&&ar.value?'?area='+encodeURIComponent(ar.value):'');
+    const c=document.getElementById('fpSecC1'); if(c){ c.classList.add('off'); c.style.display='none'; } if(typeof progress==='function') progress(); }
+  function setRef(v){ v=String(v||'').toUpperCase().replace(/[^A-Z0-9-]/g,''); if(!/^[A-Z]\d{2}-S\d{4}$/.test(v)){toast('รูปแบบรหัสคัดกรองไม่ถูกต้อง (เช่น N22-S0001)');return}
+    const ar=document.getElementById('fpArea'); if(ar&&ar.value&&ar.value!==v.slice(0,3)){toast('รหัสนี้เป็นของพื้นที่ '+v.slice(0,3)+' ไม่ตรงกับพื้นที่ที่เลือก');return}
+    REF=v; showRef(); }
+  setTimeout(()=>{ const g=document.getElementById('fpRefGo'); if(g) g.onclick=()=>setRef(document.getElementById('fpRefIn').value);
+    const i=document.getElementById('fpRefIn'); if(i) i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();setRef(i.value)}};
+    const c=document.getElementById('fpRefChg'); if(c) c.onclick=e=>{e.preventDefault();REF='';showRef();};
+    const ar=document.getElementById('fpArea'); if(ar) ar.addEventListener('change',showRef); },0);
   setTimeout(showRef,0);
   function reset(){
-    REF=''; showRef();
+    REF=''; showRef(); if($('fpRefIn')) $('fpRefIn').value='';
     document.querySelectorAll('#fp main input[type=radio],#fp main input[type=checkbox]').forEach(i=>i.checked=false);
     $('fpSecConsent').classList.remove('err');
     ['fpCode','fpAwareEx','fpAwareOther','fpJoinedEx','fpJoinedOther','fpSexOther','fpReligionOther','fpEduOther','fpVillage','fpVilName','fpMoo'].forEach(id=>$(id).value='');
