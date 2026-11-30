@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>แบบคัดกรองปัญหาการดื่มสุรา (AUDIT) — พักตับ ยืดชีวิต</title>
+<title>แบบประเมินการดื่มสุรา (AUDIT / B2-C) — พักตับ ยืดชีวิต</title>
 <meta property="og:title" content="แบบคัดกรองปัญหาการดื่มสุรา (AUDIT) “พักตับ ยืดชีวิต”">
 <meta property="og:description" content="10 ข้อ ใช้เวลา 3 นาที ทราบผลทันที พร้อมคำแนะนำ">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -81,8 +81,8 @@
 </head>
 <body>
 <header>
-  <h1>แบบคัดกรองปัญหาการดื่มสุรา <span class="tag">AUDIT</span></h1>
-  <p>โครงการ “พักตับ ยืดชีวิต” · 10 ข้อ ใช้เวลาประมาณ 3 นาที · ทราบผลทันที</p>
+  <h1>แบบคัดกรองการดื่มสุราแบบเสี่ยงและแบบอันตราย <span class="tag">AUDIT</span></h1>
+  <p>โครงการ “พักตับ ยืดชีวิต” · แบบ B2-C (NIDA 18 พ.ย. 69) อายุ 15 ปีขึ้นไป · 10 ข้อ ใช้เวลาประมาณ 3 นาที · ทราบผลทันที</p>
 </header>
 <div class="staffbar" id="staffBar"></div>
 <div class="bar"><span id="progTxt">ตอบแล้ว 0</span><div class="track"><div class="fill" id="progFill"></div></div></div>
@@ -126,9 +126,9 @@
   </section>
 
   <section class="card" id="secAudit">
-    <h2>แบบประเมิน AUDIT (10 ข้อ)</h2>
-    <p class="sub">กรุณาตอบตามความเป็นจริงในช่วง 1 ปีที่ผ่านมา ไม่มีถูกหรือผิด</p>
-    <div class="sd"><b>1 ดื่มมาตรฐาน</b> = แอลกอฮอล์บริสุทธิ์ 10 กรัม เท่ากับประมาณ เบียร์ 5% 250 มล. (ขวดใหญ่ 620 มล. ≈ 2.5 ดื่มมาตรฐาน) · ไวน์ 12% 100 มล. · เหล้า 40% 30 มล. (1 เป๊ก)</div>
+    <h2>การดื่มสุราแบบเสี่ยงและแบบอันตราย (B2-C)</h2>
+    <p class="sub">กรุณาตอบตามความเป็นจริงในช่วง 3 เดือนที่ผ่านมา ไม่มีถูกหรือผิด</p>
+    <div class="sd"><b>เครื่องดื่มที่มีแอลกอฮอล์</b> หมายถึง เหล้า สุรา หรือเครื่องดื่มทุกชนิดที่มีเอทิลแอลกอฮอล์ ดื่มแล้วทำให้มึนเมา เช่น สุราผสมน้ำผลไม้/น้ำหวาน, เหล้าปั่น, ไวน์คูลเลอร์, เบียร์/คราฟต์เบียร์, สุราสี/สุราแดง, สุราแช่พื้นบ้าน, ไวน์องุ่น/แชมเปญ/ไวน์ผลไม้, ยาดองเหล้า/สุราจีน, สุราขาว/สุรากลั่นชุมชน, โซจู</div>
     <div id="items"></div>
   </section>
 
@@ -141,6 +141,7 @@
   <div class="sc" id="okScore"></div><div style="font-size:13px;color:var(--ink2)">คะแนน AUDIT (เต็ม 40)</div>
   <div class="grp" id="okGroup"></div>
   <div class="adv" id="okAdv"></div>
+  <a class="btn-p" id="toA2" style="display:block;text-decoration:none;margin-top:14px;background:var(--navy)">📋 ทำแบบสำรวจความรอบรู้ (A2) ต่อ</a>
   <div class="acts"><button class="btn-g" id="home">หน้าแรก</button><button class="btn-p" id="next">คัดกรองคนถัดไป</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
@@ -155,20 +156,26 @@
   const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),3500)};
   const scrollTo=el=>{try{el.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}};
   const ADV=[
-    ['#e3f6e6','#1f6b33','เสี่ยงต่ำ','ดื่มน้อยหรือไม่ดื่ม ความเสี่ยงต่ำ — รักษาพฤติกรรมนี้ไว้ ถ้าดื่ม ไม่ควรเกิน 2 ดื่มมาตรฐานต่อวัน และควรมีวันที่ไม่ดื่มในแต่ละสัปดาห์'],
-    ['#fff4d6','#8a5a00','ดื่มแบบเสี่ยง','การดื่มของท่านเริ่มมีความเสี่ยงต่อสุขภาพ ควรลดปริมาณและความถี่ในการดื่ม เจ้าหน้าที่อาจติดต่อเพื่อให้คำแนะนำสั้น ๆ'],
-    ['#ffe6d5','#a64200','ดื่มแบบอันตราย','การดื่มเริ่มเป็นอันตรายต่อสุขภาพและชีวิตประจำวัน ควรรับคำปรึกษาจากบุคลากรสาธารณสุขและติดตามอย่างต่อเนื่อง'],
-    ['#fde7e7','#a11d1d','น่าจะติดสุรา','ควรพบแพทย์หรือบุคลากรสาธารณสุขเพื่อรับการประเมินและบำบัด การหยุดดื่มทันทีอาจมีอาการถอน ควรอยู่ในการดูแลของแพทย์']];
+    ['#e3f6e6','#1f6b33','ผู้ดื่มแบบเสี่ยงต่ำ','ดื่มน้อยหรือไม่ดื่ม ความเสี่ยงต่ำ — รักษาพฤติกรรมนี้ไว้ ถ้าดื่ม ไม่ควรเกิน 2 ดื่มมาตรฐานต่อวัน และควรมีวันที่ไม่ดื่มในแต่ละสัปดาห์'],
+    ['#fff4d6','#8a5a00','ผู้ดื่มแบบเสี่ยง','การดื่มของท่านเริ่มมีความเสี่ยงต่อสุขภาพ ควรลดปริมาณและความถี่ในการดื่ม เจ้าหน้าที่อาจติดต่อเพื่อให้คำแนะนำสั้น ๆ'],
+    ['#ffe6d5','#a64200','ผู้ดื่มแบบอันตราย','การดื่มเริ่มเป็นอันตรายต่อสุขภาพและชีวิตประจำวัน ควรรับคำปรึกษาจากบุคลากรสาธารณสุขและติดตามอย่างต่อเนื่อง'],
+    ['#fde7e7','#a11d1d','ผู้ดื่มแบบติด','ควรพบแพทย์หรือบุคลากรสาธารณสุขเพื่อรับการประเมินและบำบัด การหยุดดื่มทันทีอาจมีอาการถอน ควรอยู่ในการดูแลของแพทย์']];
 
   // ----- สร้างข้อคำถาม -----
-  $('items').innerHTML=Q.audit.map((q,i)=>`<div class="q" data-req="${q[0]}"><div class="t"><span class="no">${i+1}.</span>${q[1]}</div><div class="opts v">${q[3].map(o=>`<label><input type="radio" name="${q[0]}" value="${o[1]}"><span>${o[0]}</span></label>`).join('')}</div></div>`+(i===0?'<div class="skipnote" id="skipNote">ท่านตอบว่าไม่เคยดื่ม — ข้ามไปตอบข้อ 9–10 ได้เลย</div>':'')).join('');
+  const rq=(name,opts)=>`<div class="opts v">${opts.map((o,k)=>`<label><input type="radio" name="${name}" value="${o[2]!=null?o[2]:o[1]}"><span>${o[0]}</span></label>`).join('')}</div>`;
+  $('items').innerHTML=Q.audit.map((q,i)=>{
+    if(i===1) return `<div class="q2grp" data-grp="1"><div class="q" style="border-bottom:0;padding-bottom:0"><div class="t"><span class="no">2.</span>${q[1].replace(/\s*\(.*\)/,'')}</div><div class="muted" style="font-size:13px;color:var(--ink2)">ตอบทั้ง 3 ประเภท — ถ้าไม่ดื่มประเภทใด ให้เลือก “ไม่ดื่ม…”</div></div>`
+      +Q.auditQ2.map((s2,k)=>`<div class="q" data-req="${s2[0]}"><div class="t"><span class="no">2.${k+1}</span>${s2[1]}</div>${rq(s2[0],s2[2].map((o,c)=>[o[0],null,c+1]))}</div>`).join('')+'</div>';
+    const note=i===2?`<div class="sd" style="margin:6px 0 8px">${Q.auditQ3Note.join('<br>')}</div>`:'';
+    return `<div class="q" data-req="${q[0]}"><div class="t"><span class="no">${i+1}.</span>${q[1]}</div>${note}${rq(q[0],q[3])}</div>`+(i===0?'<div class="skipnote" id="skipNote">ท่านตอบว่าไม่เคยดื่มในช่วง 3 เดือนที่ผ่านมา — ไม่ต้องตอบข้อ 2–10 กดส่งได้เลย</div>':'');
+  }).join('');
   $('moo').innerHTML='<option value="">เลือก</option>'+Array.from({length:30},(_,i)=>`<option value="${i+1}">หมู่ ${i+1}</option>`).join('')+'<option value="0">ไม่ทราบ</option>';
 
   const reqEls=()=>[...document.querySelectorAll('#frm [data-req]')].filter(e=>!e.classList.contains('skip'));
   const answered=k=>!!radio(k);
   function progress(){const els=reqEls(),d=els.filter(e=>answered(e.dataset.req)).length;$('progTxt').textContent=`ตอบแล้ว ${d}/${els.length}`;$('progFill').style.width=(d/els.length*100)+'%';}
-  function skip(){const never=radio('AUDIT1')==='0';
-    document.querySelectorAll('#items .q').forEach((e,i)=>{if(i>=1&&i<=7){e.classList.toggle('skip',never);if(never){e.classList.remove('err');e.querySelectorAll('input').forEach(x=>x.checked=false)}}});
+  function skip(){const never=radio('B2C01')==='0';
+    document.querySelectorAll('#items .q').forEach((e,i)=>{if(i>=1){e.classList.toggle('skip',never);if(never){e.classList.remove('err');e.querySelectorAll('input').forEach(x=>x.checked=false)}}});
     $('skipNote').classList.toggle('on',never);}
 
   // ----- พื้นที่ -----
@@ -210,7 +217,7 @@
     if(bad.length){scrollTo(bad[0]);toast(bad[0]===$('fPhone')?'เบอร์โทรต้องเป็นตัวเลข 9–10 หลัก ขึ้นต้นด้วย 0':bad[0]===$('fAge')?'อายุต้องอยู่ระหว่าง 15–100 ปี':`ยังไม่ครบ ${bad.length} ช่อง (ไฮไลต์สีแดง)`);return false}
     return true;
   }
-  function collect(){const audit={};Q.audit.forEach(q=>{const v=radio(q[0]);if(v!=='')audit[q[0]]=Number(v)});
+  function collect(){const audit={};Q.audit.concat(Q.auditQ2).forEach(q=>{const v=radio(q[0]);if(v!=='')audit[q[0]]=Number(v)});
     return {consent:$('consent').checked,contact:$('contact').checked,key:KEY,areaId:areaId(),name:$('name').value.trim(),phone:$('phone').value,
       sex:radio('sex'),age:Number($('age').value),moo:$('moo').value,villageName:$('vil').value.trim(),audit};}
   function reset(){
@@ -220,7 +227,7 @@
     $('contact').checked=true; progress(); window.scrollTo(0,0);
   }
   $('frm').addEventListener('change',e=>{const t=e.target;
-    if(t.name==='AUDIT1') skip();
+    if(t.name==='B2C01') skip();
     if(t.id==='moo'&&!$('vil').value.trim()){const h=VIL.find(v=>v[1]===Number(t.value));if(h)$('vil').value=h[2];}
     const q=t.closest('.q,.fld'); if(q) q.classList.remove('err');
     if(t.id==='consent') $('secConsent').classList.remove('err');
@@ -240,6 +247,7 @@
       $('okGroup').textContent=c[2]; $('okGroup').style.background=c[0]; $('okGroup').style.color=c[1];
       $('okAdv').style.background=c[0]; $('okAdv').style.color=c[1];
       $('okAdv').innerHTML=c[3]+(r.group>0?'<br><br>📞 ปรึกษาฟรี <b>สายด่วนเลิกเหล้า 1413</b>':'');
+      $('toA2').href='form.html?area='+encodeURIComponent(areaId())+'&ref='+encodeURIComponent(r.code);
       $('ok').classList.add('on');
     }).withFailureHandler(err=>{b.disabled=false;b.textContent='ส่งแบบคัดกรอง';toast('ส่งไม่สำเร็จ: '+(err.message||err))}).submitScreening(collect());
   };

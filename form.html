@@ -14,7 +14,7 @@
 <script src="js/config.js"></script>
 <script src="js/gas-shim.js"></script>
 <script src="js/questions.js"></script>
-<!-- ส่วนฟอร์มแบบสำรวจ A13 — ใช้ร่วมกันทั้งหน้า Dashboard (แผงเลื่อน) และหน้าฟอร์มเดี่ยว -->
+<!-- ส่วนฟอร์มแบบสำรวจ A2 (NIDA 18 พ.ย. 69) — ใช้ร่วมกันทั้งหน้า Dashboard (แผงเลื่อน) และหน้าฟอร์มเดี่ยว -->
 <style>
   .fp{
     --fbg:#f6f7f9; --fcard:#fff; --fink:#191919; --fink2:#666; --fline:#e3e5e8;
@@ -93,12 +93,13 @@
 <div class="fp-overlay" id="fpOverlay"></div>
 <div class="fp" id="fp">
   <div class="fp-head">
-    <h1><span class="staff-only">บันทึกแบบสำรวจ A13</span><span class="pub-only">แบบสอบถามความรอบรู้ด้านสุขภาพ เรื่องเหล้า</span><p>โครงการ “พักตับ ยืดชีวิต” · สำหรับประชาชนอายุ 15 ปีขึ้นไป · ใช้เวลาประมาณ 5–7 นาที</p></h1>
+    <h1><span class="staff-only">บันทึกแบบสำรวจ A2</span><span class="pub-only">แบบสอบถามความรอบรู้ด้านสุขภาพ เรื่องเหล้า</span><p>โครงการ “พักตับ ยืดชีวิต” · สำหรับประชาชนอายุ 15 ปีขึ้นไป · ใช้เวลาประมาณ 5–7 นาที</p></h1>
     <button class="fp-x" id="fpClose" aria-label="ปิด">✕</button>
   </div>
   <div class="fp-scroll" id="fpScroll">
     <div class="bar"><span id="fpProgTxt">0/0</span><div class="track"><div class="fill" id="fpProgFill"></div></div></div>
     <main>
+      <div class="card" id="fpRefBox" style="display:none;background:#eef3ff;border-color:#c9d6f2;padding:10px 14px;font-size:14.5px">🔗 แบบสำรวจนี้เชื่อมกับผลคัดกรองการดื่ม รหัส <b id="fpRefTxt"></b></div>
       <section class="card consent" id="fpSecConsent">
         <h2>คำชี้แจงและความยินยอม</h2>
         <p>แบบสอบถามนี้จัดทำเพื่อสำรวจความรอบรู้ด้านสุขภาพเกี่ยวกับเครื่องดื่มแอลกอฮอล์ ภายใต้โครงการ “พักตับ ยืดชีวิต”</p>
@@ -301,7 +302,7 @@ window.FormPanel = (function(){
       birthD:$('fpBirthD').value, birthM:$('fpBirthM').value, birthY:$('fpBirthY').value,
       religion:radio('religion'), religionOther:$('fpReligionOther').value,
       edu:$('fpO_edu').value, eduOther:$('fpEduOther').value, village:$('fpVillage').value.trim(), orgType:$('fpO_orgType').value,
-      moo:$('fpMoo').value, villageName:$('fpVilName').value.trim()
+      moo:$('fpMoo').value, villageName:$('fpVilName').value.trim(), ref:REF
     };
   }
   function validate(){
@@ -314,7 +315,13 @@ window.FormPanel = (function(){
     if(miss.length){scrollTo(miss[0]);toast(`ยังไม่ได้ตอบ ${miss.length} ข้อ (ไฮไลต์สีแดง)`);return false}
     return true;
   }
+  // ?ref=N22-S0001 — มาจากหน้าคัดกรอง AUDIT (ใช้ครั้งเดียว ล้างเมื่อเริ่มคนถัดไป)
+  let REF=(new URLSearchParams(location.search).get('ref')||'').toUpperCase().replace(/[^A-Z0-9-]/g,'');
+  if(!/^[A-Z]\d{2}-S\d{4}$/.test(REF)) REF='';
+  function showRef(){ const b=document.getElementById('fpRefBox'); if(!b) return; b.style.display=REF?'':'none'; if(REF) document.getElementById('fpRefTxt').textContent=REF; }
+  setTimeout(showRef,0);
   function reset(){
+    REF=''; showRef();
     document.querySelectorAll('#fp main input[type=radio],#fp main input[type=checkbox]').forEach(i=>i.checked=false);
     $('fpSecConsent').classList.remove('err');
     ['fpCode','fpAwareEx','fpAwareOther','fpJoinedEx','fpJoinedOther','fpSexOther','fpReligionOther','fpEduOther','fpVillage','fpVilName','fpMoo'].forEach(id=>$(id).value='');

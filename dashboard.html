@@ -269,7 +269,7 @@
 </svg>
 <div class="layout">
   <aside class="side" id="side">
-    <div class="brand"><div class="logo">พต</div><div><b>พักตับ ยืดชีวิต</b><small>ระบบติดตามแบบสำรวจ A13</small></div></div>
+    <div class="brand"><div class="logo">พต</div><div><b>พักตับ ยืดชีวิต</b><small>ระบบติดตามแบบสำรวจ A2</small></div></div>
     <ul class="menu" id="menu">
       <li class="grp">แดชบอร์ด</li>
       <li><a data-go="secOverview" class="act"><svg class="ic"><use href="#i-home"/></svg>ภาพรวม</a></li>
@@ -297,12 +297,12 @@
 
   <main class="main">
     <div class="crumb"><button class="ham" id="ham" aria-label="เมนู"><svg class="ic"><use href="#i-menu"/></svg></button>
-      <svg class="ic"><use href="#i-home"/></svg><a href="#" data-go="secOverview">หน้าหลัก</a> / <span id="crumbCur">PT-A13</span></div>
+      <svg class="ic"><use href="#i-home"/></svg><a href="#" data-go="secOverview">หน้าหลัก</a> / <span id="crumbCur">PT-A2</span></div>
     <div id="viewDash">
 
     <section class="sec" id="secOverview">
       <div class="titlebar">
-        <h1><svg class="ic"><use href="#i-chart"/></svg><span class="tt"><span class="t1">ติดตามการเก็บข้อมูล <em>A13</em></span><span class="t2">แบบสำรวจความรอบรู้ด้านเหล้า · โครงการพักตับ ยืดชีวิต 🍃</span></span></h1>
+        <h1><svg class="ic"><use href="#i-chart"/></svg><span class="tt"><span class="t1">ติดตามการเก็บข้อมูล <em>A2</em></span><span class="t2">แบบสำรวจความรอบรู้ด้านเหล้า · โครงการพักตับ ยืดชีวิต 🍃</span></span></h1>
         <span class="live"><span class="dot" id="dot"></span><span id="liveTxt">กำลังโหลด…</span></span>
         <button class="tbtn" id="btnFilter"><svg class="ic"><use href="#i-filter"/></svg><span>ซ่อนตัวกรอง</span></button>
         <button class="tbtn" id="btnRefresh"><svg class="ic"><use href="#i-refresh"/></svg>รีเฟรช</button>
@@ -412,7 +412,7 @@
     </section>
     <p class="foot">Dashboard แสดงเฉพาะข้อมูลสรุป ไม่แสดงข้อมูลรายบุคคล · ข้อมูลดิบอยู่ใน Google Sheet ของโครงการ · <span id="period"></span></p>
     </div>
-    <!-- หน้ารายงานสถิติแบบสอบถาม A13 — แทรกใน Dashboard -->
+    <!-- หน้ารายงานสถิติแบบสอบถาม A2 — แทรกใน Dashboard -->
 <style>
   .rp .scope{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px 16px;margin-bottom:14px;display:grid;grid-template-columns:200px minmax(200px,1fr) auto;gap:10px 16px;align-items:end}
   .rp .scope label{display:block;font-size:12px;color:var(--ink2);font-weight:500;margin:0 0 4px 2px}
@@ -464,7 +464,7 @@
 
 <div id="viewReport" class="rp" hidden>
   <div class="titlebar">
-    <h1><svg class="ic"><use href="#i-table"/></svg>รายงานสถิติแบบสอบถาม A13</h1>
+    <h1><svg class="ic"><use href="#i-table"/></svg>รายงานสถิติแบบสอบถาม A2</h1>
     <button class="tbtn" id="rpBack"><svg class="ic"><use href="#i-home"/></svg>กลับ Dashboard</button>
     <button class="tbtn" id="rpCopy"><svg class="ic"><use href="#i-clip"/></svg>คัดลอก</button>
     <button class="tbtn" id="rpWord"><svg class="ic"><use href="#i-print"/></svg>Word</button>
@@ -660,7 +660,7 @@ window.Report = (function(){
     const {L,scopeTxt,nAreas,level}=scope();
     builtCount=RAW.resp.length; $('rpNew').classList.remove('on');
     const n=L.length, s=RAW.settings, areasWith=new Set(L.map(r=>r.id)).size;
-    let h=`<h2>รายงานผลการสำรวจความรอบรู้ด้านสุขภาพในประเด็นเสี่ยงด้านเหล้า (แบบสำรวจ A13)</h2>
+    let h=`<h2>รายงานผลการสำรวจความรอบรู้ด้านสุขภาพในประเด็นเสี่ยงด้านเหล้า (แบบสำรวจ A2)</h2>
       <div class="meta">โครงการ “พักตับ ยืดชีวิต” · ขอบเขต: ${esc(scopeTxt)}<br>ข้อมูล ณ วันที่ ${thDate(RAW.today)} เวลา ${RAW.serverTime.slice(11,16)} น. · ผู้ตอบ ${nf(n)} คน จาก ${areasWith}/${nAreas} พื้นที่</div>`;
     if(!n){ $('rpDoc').innerHTML=h+'<div class="empty">ยังไม่มีข้อมูลในขอบเขตนี้</div>'; return; }
     let T=0; const tcap=(t,sub)=>`<div class="tcap">ตารางที่ ${++T} ${t}${sub?` <span>${sub}</span>`:''}</div>`;
@@ -929,7 +929,7 @@ window.Report = (function(){
     addBlock(h+body+(narr?`<p class="narr">${narr}</p>`:''));
   }
   function addBlock(html){
-    const doc=$('rpVarDoc'); if(doc.querySelector('.empty')) doc.innerHTML=`<h2>ผลการประมวลผลแบบสอบถาม A13 ตามตัวแปร</h2><div class="meta">โครงการ “พักตับ ยืดชีวิต” · ข้อมูล ณ วันที่ ${thDate(RAW.today)} เวลา ${RAW.serverTime.slice(11,16)} น.</div>`;
+    const doc=$('rpVarDoc'); if(doc.querySelector('.empty')) doc.innerHTML=`<h2>ผลการประมวลผลแบบสอบถาม A2 ตามตัวแปร</h2><div class="meta">โครงการ “พักตับ ยืดชีวิต” · ข้อมูล ณ วันที่ ${thDate(RAW.today)} เวลา ${RAW.serverTime.slice(11,16)} น.</div>`;
     const d=document.createElement('div'); d.className='vblock'; d.innerHTML=html+'<button class="x" title="ลบตารางนี้">✕ ลบ</button>';
     d.querySelector('.x').onclick=()=>{d.remove(); if(!doc.querySelector('.vblock')) clearVar();};
     doc.appendChild(d); try{ d.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){}
@@ -955,7 +955,7 @@ window.Report = (function(){
     const style='<style>body{font-family:"TH Sarabun New","Sarabun",sans-serif;font-size:16pt}h2{text-align:center;font-size:18pt}h3{font-size:16pt}table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:2pt 4pt;font-size:14pt;vertical-align:top}th{background:#eee}.n{text-align:right}.c{text-align:center}.ind{padding-left:14pt}.note{font-size:12pt}.meta{text-align:center}.narr{text-indent:36pt}.grp td,.tot td{font-weight:bold}</style>';
     const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8">'+style+'<\/head><body>'+activeDoc().innerHTML+'<\/body><\/html>';
     const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+html],{type:'application/msword'}));
-    a.download='รายงานสถิติ_A13_'+(RAW?RAW.today:'')+'.doc'; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
+    a.download='รายงานสถิติ_A2_'+(RAW?RAW.today:'')+'.doc'; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
   }
 
   let ready=false;
@@ -969,7 +969,7 @@ window.Report = (function(){
   }
   return {
     init,
-    setData(raw){ const first=!RAW; RAW=raw; if(first){ if(raw.role==='area'){ $('rpLevel').innerHTML='<option value="area">พื้นที่ของฉัน</option>'; } fillUnits(); } if(builtCount!==null && raw.resp.length!==builtCount) $('rpNew').classList.add('on'); },
+    setData(raw){ document.querySelectorAll('.nAreas').forEach(e=>e.textContent=raw.areas.length); const first=!RAW; RAW=raw; if(first){ if(raw.role==='area'){ $('rpLevel').innerHTML='<option value="area">พื้นที่ของฉัน</option>'; } fillUnits(); } if(builtCount!==null && raw.resp.length!==builtCount) $('rpNew').classList.add('on'); },
     show(mode){ init(); setMode(mode||MODE); },
     build
   };
@@ -986,7 +986,7 @@ window.Report = (function(){
 <script src="js/gas-shim.js"></script>
 <script src="js/questions.js"></script>
 <script>const KEY = STAFF_KEY.get(); if(!KEY) location.replace('login.html?next=dashboard.html');</script>
-<!-- ส่วนฟอร์มแบบสำรวจ A13 — ใช้ร่วมกันทั้งหน้า Dashboard (แผงเลื่อน) และหน้าฟอร์มเดี่ยว -->
+<!-- ส่วนฟอร์มแบบสำรวจ A2 (NIDA 18 พ.ย. 69) — ใช้ร่วมกันทั้งหน้า Dashboard (แผงเลื่อน) และหน้าฟอร์มเดี่ยว -->
 <style>
   .fp{
     --fbg:#f6f7f9; --fcard:#fff; --fink:#191919; --fink2:#666; --fline:#e3e5e8;
@@ -1065,12 +1065,13 @@ window.Report = (function(){
 <div class="fp-overlay" id="fpOverlay"></div>
 <div class="fp" id="fp">
   <div class="fp-head">
-    <h1><span class="staff-only">บันทึกแบบสำรวจ A13</span><span class="pub-only">แบบสอบถามความรอบรู้ด้านสุขภาพ เรื่องเหล้า</span><p>โครงการ “พักตับ ยืดชีวิต” · สำหรับประชาชนอายุ 15 ปีขึ้นไป · ใช้เวลาประมาณ 5–7 นาที</p></h1>
+    <h1><span class="staff-only">บันทึกแบบสำรวจ A2</span><span class="pub-only">แบบสอบถามความรอบรู้ด้านสุขภาพ เรื่องเหล้า</span><p>โครงการ “พักตับ ยืดชีวิต” · สำหรับประชาชนอายุ 15 ปีขึ้นไป · ใช้เวลาประมาณ 5–7 นาที</p></h1>
     <button class="fp-x" id="fpClose" aria-label="ปิด">✕</button>
   </div>
   <div class="fp-scroll" id="fpScroll">
     <div class="bar"><span id="fpProgTxt">0/0</span><div class="track"><div class="fill" id="fpProgFill"></div></div></div>
     <main>
+      <div class="card" id="fpRefBox" style="display:none;background:#eef3ff;border-color:#c9d6f2;padding:10px 14px;font-size:14.5px">🔗 แบบสำรวจนี้เชื่อมกับผลคัดกรองการดื่ม รหัส <b id="fpRefTxt"></b></div>
       <section class="card consent" id="fpSecConsent">
         <h2>คำชี้แจงและความยินยอม</h2>
         <p>แบบสอบถามนี้จัดทำเพื่อสำรวจความรอบรู้ด้านสุขภาพเกี่ยวกับเครื่องดื่มแอลกอฮอล์ ภายใต้โครงการ “พักตับ ยืดชีวิต”</p>
@@ -1273,7 +1274,7 @@ window.FormPanel = (function(){
       birthD:$('fpBirthD').value, birthM:$('fpBirthM').value, birthY:$('fpBirthY').value,
       religion:radio('religion'), religionOther:$('fpReligionOther').value,
       edu:$('fpO_edu').value, eduOther:$('fpEduOther').value, village:$('fpVillage').value.trim(), orgType:$('fpO_orgType').value,
-      moo:$('fpMoo').value, villageName:$('fpVilName').value.trim()
+      moo:$('fpMoo').value, villageName:$('fpVilName').value.trim(), ref:REF
     };
   }
   function validate(){
@@ -1286,7 +1287,13 @@ window.FormPanel = (function(){
     if(miss.length){scrollTo(miss[0]);toast(`ยังไม่ได้ตอบ ${miss.length} ข้อ (ไฮไลต์สีแดง)`);return false}
     return true;
   }
+  // ?ref=N22-S0001 — มาจากหน้าคัดกรอง AUDIT (ใช้ครั้งเดียว ล้างเมื่อเริ่มคนถัดไป)
+  let REF=(new URLSearchParams(location.search).get('ref')||'').toUpperCase().replace(/[^A-Z0-9-]/g,'');
+  if(!/^[A-Z]\d{2}-S\d{4}$/.test(REF)) REF='';
+  function showRef(){ const b=document.getElementById('fpRefBox'); if(!b) return; b.style.display=REF?'':'none'; if(REF) document.getElementById('fpRefTxt').textContent=REF; }
+  setTimeout(showRef,0);
   function reset(){
+    REF=''; showRef();
     document.querySelectorAll('#fp main input[type=radio],#fp main input[type=checkbox]').forEach(i=>i.checked=false);
     $('fpSecConsent').classList.remove('err');
     ['fpCode','fpAwareEx','fpAwareOther','fpJoinedEx','fpJoinedOther','fpSexOther','fpReligionOther','fpEduOther','fpVillage','fpVilName','fpMoo'].forEach(id=>$(id).value='');
@@ -1421,7 +1428,7 @@ function applyRole(){
     document.body.classList.add('public');
     [['kLate','ความรอบรู้เฉลี่ย','c4','#i-brain'],['kNone','ความรอบรู้ระดับดี','c6','#i-check'],['kDone','รู้จักสื่อรณรงค์','c3','#i-mega']].forEach(([id,t,c,ic])=>{
       const k=$(id); k.className='kpi '+c; k.querySelector('.l').textContent=t; k.querySelector('.ico use').setAttribute('href',ic);});
-    const t1=document.querySelector('.titlebar h1 .t1'); if(t1) t1.innerHTML='สถิติภาพรวม <em>A13</em>';
+    const t1=document.querySelector('.titlebar h1 .t1'); if(t1) t1.innerHTML='สถิติภาพรวม <em>A2</em>';
     const hn=$('heroN'); if(hn) hn.textContent=fmt(RAW.resp.length);
     return;
   }
@@ -1763,7 +1770,7 @@ $('ham').onclick=()=>{side.classList.add('open');scrim.classList.add('on');};
 scrim.onclick=closeSide;
 function showView(v,mode){
   const rep=v==='report'; $('viewDash').hidden=rep; $('viewReport').hidden=!rep;
-  $('crumbCur').textContent=rep?'PT-A13-R รายงานสถิติ':'PT-A13';
+  $('crumbCur').textContent=rep?'PT-A2-R รายงานสถิติ':'PT-A2';
   $('menuReport').classList.toggle('act',rep&&mode!=='var'); $('menuVar').classList.toggle('act',rep&&mode==='var'); if(rep){ menuLinks.forEach(l=>l.classList.remove('act')); Report.show(mode); window.scrollTo(0,0); }
 }
 $('menuReport').onclick=()=>{closeSide();showView('report','std');};

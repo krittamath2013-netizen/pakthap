@@ -275,7 +275,7 @@ function renderAna(S){
   h+=cap(`จำนวนและร้อยละของผู้รับการคัดกรอง จำแนกตามกลุ่มการดื่มสุรา (n = ${nf(n)})`);
   h+='<div class="tw"><table><thead><tr><th>กลุ่มการดื่ม</th><th class="c">คะแนน</th><th class="n">จำนวน</th><th class="n">ร้อยละ</th><th>แนวทางดูแล (WHO)</th></tr></thead><tbody>'
     +G.map((g,k)=>`<tr><td><span class="chip g${k}">${g}</span></td><td class="c">${CR[k]}</td><td class="n">${nf(gN[k])}</td><td class="n">${pc(gN[k],n)}</td><td>${ADV[k]}</td></tr>`).join('')
-    +`<tr><td colspan="5" class="grp">คะแนน x̄ = ${f2(STAT.mean(sc))}, SD = ${f2(n>1?STAT.sd(sc):0)}, ต่ำสุด = ${Math.min(...sc)}, สูงสุด = ${Math.max(...sc)} · ไม่เคยดื่มเลย ${nf(nev)} คน (ร้อยละ ${pc(nev,n)})</td></tr></tbody></table></div>`;
+    +`<tr><td colspan="5" class="grp">คะแนน x̄ = ${f2(STAT.mean(sc))}, SD = ${f2(n>1?STAT.sd(sc):0)}, ต่ำสุด = ${Math.min(...sc)}, สูงสุด = ${Math.max(...sc)} · ไม่ได้ดื่มในช่วง 3 เดือน ${nf(nev)} คน (ร้อยละ ${pc(nev,n)})</td></tr></tbody></table></div>`;
   const risk=gN[1]+gN[2]+gN[3];
   h+=`<p class="narr">จากตารางที่ ${T} ผู้รับการคัดกรอง ${nf(n)} คน อยู่ในกลุ่มเสี่ยงต่ำ ร้อยละ ${pc(gN[0],n)} ดื่มแบบเสี่ยง ร้อยละ ${pc(gN[1],n)} ดื่มแบบอันตราย ร้อยละ ${pc(gN[2],n)} และน่าจะติดสุรา ร้อยละ ${pc(gN[3],n)} รวมผู้ที่ควรได้รับการดูแล (≥ 8 คะแนน) ${nf(risk)} คน คิดเป็นร้อยละ ${pc(risk,n)} คะแนนเฉลี่ย ${f2(STAT.mean(sc))} คะแนน</p>`;
   // 2 จำแนกตามปัจจัย + chi-square (เสี่ยงต่ำ vs ≥ 8)
@@ -306,7 +306,20 @@ function renderAna(S){
     h+=`<tr><td colspan="5" class="grp">${nm}</td></tr>`;
     for(let i=a;i<b;i++){const v=L.map(r=>r.it[i]||0),pos=v.filter(x=>x>0).length;h+=`<tr><td class="c">${i+1}</td><td>${esc(Q.audit[i][1])}</td><td class="n">${nf(pos)} (${pc(pos,n)})</td><td class="n">${f2(STAT.mean(v))}</td><td class="n">${f2(n>1?STAT.sd(v):0)}</td></tr>`;}
     const d=L.map(r=>r[k]);h+=`<tr><td></td><td><b>รวม${nm.replace(/\s*\(.*\)/,'')}</b></td><td></td><td class="n"><b>${f2(STAT.mean(d))}</b></td><td class="n"><b>${f2(n>1?STAT.sd(d):0)}</b></td></tr>`;});
-  h+='</tbody></table></div><div class="note">ข้อที่ข้าม (ตอบข้อ 1 ว่าไม่เคยดื่ม) คิดเป็น 0 คะแนน</div>';
+  h+='</tbody></table></div><div class="note">ข้อที่ข้าม (ตอบข้อ 1 ว่าไม่เคยดื่มในช่วง 3 เดือน) คิดเป็น 0 คะแนน · ข้อ 2 = คะแนนสูงสุดของเบียร์/เหล้า/ไวน์</div>';
+  // ประเภทเครื่องดื่ม (B2C02_1–3) เฉพาะผู้ที่ดื่มในช่วง 3 เดือน
+  const DR=L.filter(r=>r.drink), nd=DR.length;
+  if(nd&&Q.auditQ2){
+    h+=cap(`ประเภทและปริมาณเครื่องดื่มที่ดื่มต่อวัน ในผู้ที่ดื่มช่วง 3 เดือนที่ผ่านมา (n = ${nf(nd)})`);
+    h+='<div class="tw"><table><thead><tr><th>ประเภท / ปริมาณต่อวัน</th><th class="n">จำนวน</th><th class="n">ร้อยละ</th></tr></thead><tbody>';
+    Q.auditQ2.forEach((q,k)=>{const codes=DR.map(r=>{const c=(r.p.rounds[0][4]||'xxx').charAt(k);return c==='x'?0:Number(c)});
+      const drinkers=codes.filter(c=>c>1).length;
+      h+=`<tr><td class="grp" colspan="3">${esc(q[1].replace(/\s*เช่น.*$/,''))} — ดื่ม ${nf(drinkers)} คน (ร้อยละ ${pc(drinkers,nd)})</td></tr>`;
+      q[2].forEach((o,c)=>{if(c===0)return;const m=codes.filter(x=>x===c+1).length;h+=`<tr><td style="padding-left:22px">${esc(o[0])}</td><td class="n">${nf(m)}</td><td class="n">${pc(m,nd)}</td></tr>`;});});
+    h+='</tbody></table></div><div class="note">ร้อยละคิดจากผู้ที่ดื่มในช่วง 3 เดือนทั้งหมด · ผู้ตอบหนึ่งคนดื่มได้หลายประเภท · คะแนนข้อ 2 ใช้ค่าสูงสุดของ 3 ประเภท</div>';
+    const top=Q.auditQ2.map((q,k)=>[q[1].replace(/^ดื่ม/,'').replace(/\s*เช่น.*$/,''),DR.filter(r=>Number((r.p.rounds[0][4]||'xxx').charAt(k))>1).length]).sort((x,y)=>y[1]-x[1]);
+    h+=`<p class="narr">จากตารางที่ ${T} ผู้ที่ดื่มในช่วง 3 เดือนที่ผ่านมา ${nf(nd)} คน ดื่ม${top[0][0]}มากที่สุด ร้อยละ ${pc(top[0][1],nd)} รองลงมาคือ${top[1][0]} ร้อยละ ${pc(top[1][1],nd)} และ${top[2][0]} ร้อยละ ${pc(top[2][1],nd)}</p>`;
+  }
   // 4 เปรียบเทียบคะแนนตามเพศ / อายุ
   const sx=[1,2].map(k=>L.filter(r=>r.sex===k).map(r=>r.sc)), w=sx.every(a=>a.length>1)?STAT.welch(sx[0],sx[1]):null;
   const ags=[0,1,2,3].map(k=>L.filter(r=>ag(r.age)===k).map(r=>r.sc)).filter(a=>a.length>1), av=ags.length>2?STAT.anova(ags):null;

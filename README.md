@@ -1,4 +1,4 @@
-# พักตับ ยืดชีวิต — แบบสอบถาม A13 + Dashboard
+# พักตับ ยืดชีวิต — แบบสอบถาม A2 + Dashboard
 
 หน้าเว็บ (GitHub Pages) สำหรับโครงการ “พักตับ ยืดชีวิต” — ข้อมูลเก็บใน Google Sheet ผ่าน Google Apps Script
 
