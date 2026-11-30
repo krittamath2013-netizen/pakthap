@@ -287,6 +287,7 @@
       <li><a id="menuRecord"><svg class="ic"><use href="#i-plus"/></svg>บันทึกแบบสำรวจ</a></li>
       <li class="scr-only"><a href="audit.html"><svg class="ic"><use href="#i-glass"/></svg>บันทึกคัดกรอง AUDIT</a></li>
       <li class="scr-only"><a href="scr.html"><svg class="ic"><use href="#i-users"/></svg>รายชื่อ / ติดตาม Intervention</a></li>
+      <li class="scr-only"><a href="edit.html"><svg class="ic"><use href="#i-clip"/></svg>แก้ไข / ลบข้อมูลที่บันทึก</a></li>
       <li><a href="./" target="_blank"><svg class="ic"><use href="#i-home"/></svg>หน้าแรกสาธารณะ</a></li>
       <li><a href="form.html" target="_blank"><svg class="ic"><use href="#i-phone"/></svg>ฟอร์มสำหรับประชาชน</a></li>
       <li><a href="qr.html" target="_blank"><svg class="ic"><use href="#i-target"/></svg>QR Code รายพื้นที่</a></li>
@@ -1350,9 +1351,14 @@ window.FormPanel = (function(){
     $('fpSubmit').onclick=()=>{
       if(!validate())return;
       const b=$('fpSubmit'); b.disabled=true; b.textContent='กำลังบันทึก…';
-      google.script.run
+      const R=google.script.run
         .withSuccessHandler(r=>{
           b.disabled=false;
+          if(cfg.edit){ b.textContent='บันทึกการแก้ไข'; if(r.unchanged){toast('ไม่มีข้อมูลที่เปลี่ยนแปลง');return}
+            $('fpOkCode').textContent=r.code+' · แก้ไขแล้ว '+r.changed+' ช่อง'; $('fpOkPct').textContent=r.pct+'%';
+            const lv=$('fpOkLv'); lv.textContent='ความรอบรู้ระดับ'+r.level; lv.style.background=r.level==='ดี'?'#e3f6e6':r.level==='พอใช้'?'#fff4d6':'#fde7e7';
+            $('fpOkCount').parentNode.style.display='none'; $('fpNext').textContent='← กลับรายการแก้ไขข้อมูล'; $('fpNext').onclick=()=>{location.href='edit.html?kind=a2'};
+            $('fpOk').classList.add('on'); return; }
           const a=AREAS.find(x=>x.id===$('fpArea').value); if(a&&r.count!=null) a.count=r.count;
           $('fpOkCode').textContent=r.code; $('fpOkPct').textContent=r.pct+'%';
           const lv=$('fpOkLv'); lv.textContent='ความรอบรู้ระดับ'+r.level;
@@ -1363,8 +1369,8 @@ window.FormPanel = (function(){
           $('fpOk').classList.add('on');
           if(cfg.onSaved) cfg.onSaved(r);
         })
-        .withFailureHandler(err=>{b.disabled=false;b.textContent=cfg.key?'ส่งแบบสำรวจ':'ส่งแบบสอบถาม';if(/รหัสคัดกรอง/.test(err.message||'')){REF='';showRef();}toast('ส่งไม่สำเร็จ: '+(err.message||err))})
-        .submitResponse(collect());
+        .withFailureHandler(err=>{b.disabled=false;b.textContent=cfg.edit?'บันทึกการแก้ไข':cfg.key?'ส่งแบบสำรวจ':'ส่งแบบสอบถาม';if(!cfg.edit&&/รหัสคัดกรอง/.test(err.message||'')){REF='';showRef();}toast('บันทึกไม่สำเร็จ: '+(err.message||err))});
+      if(cfg.edit) R.updateRecord(cfg.key,'a2',cfg.edit,collect()); else R.submitResponse(collect());
     };
     $('fpNext').onclick=()=>{$('fpOk').classList.remove('on');reset()};
     $('fpDone').onclick=()=>{$('fpOk').classList.remove('on');reset();close()};
@@ -1389,7 +1395,30 @@ window.FormPanel = (function(){
     $('fp').classList.add(cfg.mode); $('fp').classList.toggle('pub',!cfg.key);
     $('fpSubmit').textContent=cfg.key?'ส่งแบบสำรวจ':'ส่งแบบสอบถาม';
     if(!built){ build(); bind(); progress(); built=true; }
+    if(cfg.mode==='page'&&cfg.edit) return startEdit();
     if(cfg.mode==='page') loadAreas();
+  }
+  // ---- โหมดแก้ไข (form.html?edit=รหัสแบบสำรวจ — เจ้าหน้าที่) ----
+  function startEdit(){
+    const n=$('fpRefBox'); n.insertAdjacentHTML('beforebegin','<div class="card" id="fpEditBar" style="background:#fff8e1;border-color:#f3dfa0;padding:10px 14px;font-size:14.5px">⏳ กำลังโหลดข้อมูล '+cfg.edit+'…</div>');
+    google.script.run.withSuccessHandler(r=>{
+      cfg.preset=r.areaId; loadAreas();
+      $('fpCode').value=r.code; $('fpCode').disabled=true;
+      REF=r.ref||''; showRef();
+      const setR=(nm,v)=>{const e=document.querySelector(`#fp input[name="${nm}"][value="${v}"]`); if(e) e.checked=true;};
+      Object.keys(r.items).forEach(k=>setR(k,r.items[k]));
+      setR('aware',r.aware); setR('joined',r.joined);
+      $('fpCondAware').classList.toggle('on',r.aware==='1'); $('fpCondJoined').classList.toggle('on',r.joined==='1');
+      $('fpAwareEx').value=r.awareExample; $('fpJoinedEx').value=r.joinedExample;
+      $('fpAwareOther').value=r.awareOther; $('fpJoinedOther').value=r.joinedOther;
+      (r.awareSrc||[]).forEach(v=>{const e=$('fpAwareSrc').querySelector(`input[value="${v}"]`); if(e) e.checked=true;});
+      (r.joinedSrc||[]).forEach(v=>{const e=$('fpJoinedSrc').querySelector(`input[value="${v}"]`); if(e) e.checked=true;});
+      $('fpAwareOther').classList.toggle('on',(r.awareSrc||[]).includes(10)); $('fpJoinedOther').classList.toggle('on',(r.joinedSrc||[]).includes(10));
+      $('fpConsent').checked=true; $('fpSecConsent').style.display='none';
+      $('fpEditBar').innerHTML=`✏️ <b>แก้ไขแบบสำรวจ ${r.code}</b> · บันทึกเมื่อ ${r.date} — แก้แล้วกด “บันทึกการแก้ไข” · ข้อมูลพื้นฐานแก้ที่แบบคัดกรอง · <a href="edit.html?kind=a2">← กลับรายการ</a>`;
+      $('fpSubmit').textContent='บันทึกการแก้ไข'; document.title='แก้ไข '+r.code+' — แบบสำรวจ A2';
+      progress();
+    }).withFailureHandler(e=>{$('fpEditBar').innerHTML='โหลดข้อมูลไม่สำเร็จ: '+(e.message||e)+' · <a href="edit.html?kind=a2">← กลับรายการ</a>';$('fpSubmit').disabled=true;}).getRecord(cfg.key,'a2',cfg.edit);
   }
   function open(areaId){
     if(!built) init({mode:'drawer'});

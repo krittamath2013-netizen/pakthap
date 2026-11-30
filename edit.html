@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แก้ไข / ลบข้อมูลที่บันทึก — พักตับ ยืดชีวิต</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="js/config.js"></script>
+<script src="js/gas-shim.js"></script>
+<script src="js/questions.js"></script>
+<style>
+  :root{--navy:#1f3c88;--navy-d:#14296a;--yellow:#ffc727;--orange:#f08a00;--red:#b4321f;--ink:#0f172a;--ink2:#5f6672;--line:#e3e8f0;--bg:#f3f6fb;
+    --g0:#0aac23;--g1:#fbb315;--g2:#f18a59;--g3:#dc3c3d;--surface:#fff}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'IBM Plex Sans Thai',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+  .top{background:var(--navy);color:#fff;border-bottom:4px solid var(--yellow);padding:12px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .top .lg{width:38px;height:38px;border-radius:10px;background:var(--yellow);color:var(--navy);display:grid;place-items:center;font-weight:800}
+  .top h1{margin:0;font-size:18px;font-weight:700;flex:1;min-width:220px}
+  .top h1 small{display:block;font-size:12.5px;font-weight:400;opacity:.85}
+  .top a,.top button{font:inherit;font-size:14px;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.35);background:transparent;border-radius:999px;padding:6px 14px;cursor:pointer}
+  .top a.o{background:var(--orange);border-color:var(--orange);font-weight:600}
+  .wrap{max-width:1280px;margin:0 auto;padding:16px}
+  .filters{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;gap:10px 14px;flex-wrap:wrap;align-items:end;margin-bottom:14px}
+  .filters label{display:block;font-size:12px;color:var(--ink2);margin:0 0 3px 2px}
+  .filters select,.filters input{font:inherit;font-size:14px;padding:7px 10px;border:1px solid #d6deea;border-radius:9px;background:#f7f9fc;min-width:150px}
+  .filters .sp{flex:1}
+  .btn{font:inherit;font-size:14px;font-weight:600;border:0;border-radius:9px;padding:8px 14px;background:var(--navy);color:#fff;cursor:pointer}
+  .btn.g{background:#fff;color:var(--navy);border:1px solid #c9d6f2}
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;border-top:4px solid var(--c,var(--navy))}
+  .kpi .l{font-size:13px;color:var(--ink2)}
+  .kpi .v{font-size:26px;font-weight:800;line-height:1.2}
+  .kpi .d{font-size:12.5px;color:var(--ink2)}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:14px;overflow:hidden}
+  .card>.hd{background:var(--cc,var(--navy));color:#fff;padding:10px 16px;font-weight:700;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .card>.hd small{font-weight:400;opacity:.85;margin-left:auto}
+  .card>.bd{padding:14px 16px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .ch{position:relative;height:240px}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin-bottom:6px}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .tw{overflow:auto}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{background:#f2f5fb;color:#334155;font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0}
+  td{padding:8px 10px;border-bottom:1px solid #eef1f6;vertical-align:top}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+  td.c,th.c{text-align:center}
+  tr:hover td{background:#fafcff}
+  .chip{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+  .g0{background:#e3f6e6;color:#1f6b33}.g1{background:#fff4d6;color:#8a5a00}.g2{background:#ffe6d5;color:#a64200}.g3{background:#fde7e7;color:#a11d1d}
+  .s0{background:#eef1f6;color:#475569}.s1{background:#e5f0ff;color:#1f3c88}.s2{background:#ece5ff;color:#5b2fb0}.s3{background:#e3f6e6;color:#1f6b33}.s4,.s5{background:#f3f3f3;color:#6b7280}
+  .chg{font-weight:700}.chg.dn{color:#1f8a3a}.chg.up{color:#c0392b}
+  .muted{color:var(--ink2);font-size:13px}
+  .tbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+  .tbar label{font-size:14px;display:flex;gap:6px;align-items:center}
+  .sum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+  .sum div{background:#f7f9fc;border-radius:10px;padding:10px 12px;font-size:13px;color:var(--ink2)}
+  .sum b{display:block;font-size:20px;color:var(--ink)}
+  .narr{font-size:14.5px;text-indent:2em;margin:10px 0 0}
+  .empty{padding:30px;text-align:center;color:var(--ink2)}
+  .msg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:50;align-items:center;justify-content:center;padding:16px}
+  .msg.on{display:flex}
+  .msg .box{background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:94vh;overflow:auto}
+  .msg .box .hd{background:var(--navy);color:#fff;padding:12px 16px;font-weight:700;border-bottom:4px solid var(--yellow)}
+  .msg .box .bd{padding:14px 16px}
+  .msg label{display:block;font-size:13px;color:var(--ink2);margin:10px 0 4px}
+  .msg select,.msg input,.msg textarea{width:100%;font:inherit;padding:9px 11px;border:1px solid #d6deea;border-radius:9px}
+  .msg .acts{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid var(--line)}
+  .hist{font-size:13px;background:#f7f9fc;border-radius:10px;padding:8px 12px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#191919;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;display:none;z-index:70}
+  .toast.on{display:block}
+  .ana h4{margin:16px 0 6px;font-size:15px;color:#0b7a75}
+  .ana h4:first-child{margin-top:0}
+  .ana table{margin-bottom:4px}
+  .ana td.grp{background:#f7f9fc;font-weight:600}
+  .ana .note{font-size:12.5px;color:var(--ink2)}
+  .sig{color:#c0392b;font-weight:700}
+  @media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.sum{grid-template-columns:repeat(2,1fr)}}
+  @media print{.top a,.top button,.filters,.tbar button,td .btn{display:none!important}.card{break-inside:avoid}}
+</style>
+<style>
+  .tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+  .tabs button{font:inherit;font-size:14.5px;font-weight:600;border:1px solid #c9d6f2;background:#fff;color:var(--navy);border-radius:999px;padding:7px 16px;cursor:pointer}
+  .tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .act{display:flex;gap:6px;justify-content:flex-end}
+  .act a,.act button{font:inherit;font-size:13px;font-weight:600;border-radius:8px;padding:4px 10px;cursor:pointer;text-decoration:none;white-space:nowrap}
+  .act a{background:#e5f0ff;color:var(--navy);border:1px solid #c9d6f2}
+  .act button{background:#fff;color:var(--red);border:1px solid #f3c4bd}
+  .act button:disabled{opacity:.45;cursor:not-allowed}
+  .note{background:#fff8e1;border:1px solid #f3dfa0;border-radius:12px;padding:10px 14px;font-size:13.5px;color:#6b5200;margin-bottom:12px}
+  .lnk{font-size:12.5px;color:var(--ink2)}
+  @media(max-width:700px){.hide-m{display:none}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="lg">พต</div>
+  <h1>แก้ไข / ลบข้อมูลที่บันทึก<small id="who">กำลังโหลด…</small></h1>
+  <a href="dashboard.html">← Dashboard</a>
+  <a href="scr.html">รายชื่อ / Intervention</a>
+  <button id="logout">ออกจากระบบ</button>
+</div>
+<div class="wrap">
+  <div class="note">✏️ <b>แก้ไข</b> = เปิดแบบฟอร์มเดิมพร้อมคำตอบ แก้แล้วกดบันทึก ระบบคิดคะแนนใหม่ให้ · แก้ข้อมูลพื้นฐานในแบบคัดกรอง → แบบ A2 ที่ใช้รหัสคัดกรองนั้นอัปเดตตามอัตโนมัติ<br>
+  🗑️ <b>ลบ</b> = ใช้กับชุดที่ซ้ำ/ทดสอบ/บันทึกผิดคน ต้องระบุเหตุผล (แอดมินกู้คืนได้จากชีต “ข้อมูลที่ลบ”) · ทุกการแก้ไข/ลบ บันทึกไว้ในชีต “ประวัติการแก้ไข”</div>
+  <div class="tabs"><button data-k="scr" class="on">🍺 แบบคัดกรอง AUDIT</button><button data-k="a2">📋 แบบสำรวจความรอบรู้ A2</button></div>
+  <div class="filters">
+    <div id="fAreaBox" style="display:none"><label for="fArea">พื้นที่</label><select id="fArea"></select></div>
+    <div style="flex:1;min-width:220px"><label for="fQ">ค้นหา</label><input id="fQ" placeholder="รหัส / ชื่อ / เบอร์โทร" style="width:100%"></div>
+    <div><button class="btn g" id="reload">↻ โหลดใหม่</button></div>
+  </div>
+  <div class="card"><div class="bd" style="padding:0"><div class="tw"><table id="tbl"></table></div><div class="empty" id="empty" style="display:none"></div></div></div>
+  <div class="muted" id="cnt"></div>
+</div>
+
+<div class="msg" id="dlg"><div class="box">
+  <div class="hd">🗑️ ลบข้อมูล <span id="dCode"></span></div>
+  <div class="bd">
+    <div class="hist" id="dInfo"></div>
+    <label for="dWhy">เหตุผลการลบ (จำเป็น)</label>
+    <select id="dWhySel"><option value="">— เลือก —</option><option>บันทึกซ้ำ</option><option>ข้อมูลทดสอบ</option><option>บันทึกผิดคน/ผิดพื้นที่</option><option>ผู้ตอบขอถอนความยินยอม</option><option value="o">อื่น ๆ (ระบุ)</option></select>
+    <input id="dWhy" placeholder="ระบุเหตุผล" style="display:none;margin-top:6px">
+  </div>
+  <div class="acts"><button class="btn g" id="dCancel">ยกเลิก</button><button class="btn" id="dOk" style="background:var(--red)">ยืนยันลบ</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const KEY=STAFF_KEY.get(); if(!KEY){location.replace('login.html?next=edit.html');return}
+  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),3500)};
+  const qs=new URLSearchParams(location.search);
+  let KIND=qs.get('kind')==='a2'?'a2':'scr', ROLE=null, DATA=null, AREAS=[], del=null;
+  const SEX=['','ชาย','หญิง','LGBTQ+','ไม่ระบุ','อื่น ๆ'];
+  const gcls=g=>{const i=Q.auditGroups.findIndex(x=>String(g).indexOf(x)===0);return 'g'+Math.max(0,i)};
+  const lcls=l=>l==='ดี'?'g0':l==='พอใช้'?'g1':'g3';
+  $('logout').onclick=()=>{STAFF_KEY.clear();location.href='login.html'};
+  document.querySelectorAll('.tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.k===KIND);b.onclick=()=>{KIND=b.dataset.k;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));history.replaceState(null,'','?kind='+KIND+($('fArea').value?'&area='+$('fArea').value:''));load()}});
+
+  function load(){
+    $('tbl').innerHTML='';$('empty').style.display='';$('empty').textContent='กำลังโหลด…';
+    google.script.run.withSuccessHandler(d=>{DATA=d;render()}).withFailureHandler(e=>{$('empty').textContent='โหลดไม่สำเร็จ: '+(e.message||e)}).getRecords(KEY,KIND,$('fArea').value||'');
+  }
+  function render(){
+    const q=$('fQ').value.trim().toLowerCase().replace(/[-\s]/g,'');
+    const rows=DATA.list.filter(r=>!q||r.join('|').toLowerCase().replace(/[-\s]/g,'').indexOf(q)>=0);
+    const adm=ROLE&&ROLE.role==='admin'&&!$('fArea').value;
+    let h;
+    if(KIND==='scr'){
+      h='<tr><th>รหัสคัดกรอง</th><th>วันที่บันทึก</th>'+(adm?'<th>พื้นที่</th>':'')+'<th>ชื่อ–สกุล</th><th class="hide-m">เบอร์โทร</th><th class="c">ครั้งที่</th><th class="n">คะแนน</th><th>กลุ่ม</th><th class="hide-m">แบบ A2</th><th></th></tr>'
+      +rows.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td>${adm?`<td>${esc(r[2])}</td>`:''}<td>${esc(r[3])}</td><td class="hide-m">${esc(r[4])}</td><td class="c">${r[7]}</td><td class="n">${r[5]}</td><td><span class="chip ${gcls(r[6])}">${esc(String(r[6]).replace(/\s*\(.*\)/,''))}</span></td><td class="hide-m lnk">${r[8]?esc(r[8]):'–'}</td>
+        <td><div class="act"><a href="audit.html?edit=${encodeURIComponent(r[0])}">แก้ไข</a><button data-del="${esc(r[0])}" ${r[8]?'disabled title="มีแบบ A2 ใช้รหัสนี้ — ลบแบบ A2 ก่อน"':''}>ลบ</button></div></td></tr>`).join('');
+    } else {
+      h='<tr><th>รหัสแบบสำรวจ</th><th>วันที่บันทึก</th>'+(adm?'<th>พื้นที่</th>':'')+'<th>รหัสคัดกรอง</th><th>ชื่อ–สกุล (จากแบบคัดกรอง)</th><th class="hide-m">เพศ/อายุ</th><th class="n">ร้อยละ</th><th>ระดับ</th><th></th></tr>'
+      +rows.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td>${adm?`<td>${esc(r[2])}</td>`:''}<td>${esc(r[3]||'–')}</td><td>${esc(r[4]||'–')}<div class="lnk">${esc(r[5])}</div></td><td class="hide-m">${SEX[r[6]]||''} ${r[7]!==''?r[7]+' ปี':''}</td><td class="n">${r[8]}</td><td><span class="chip ${lcls(r[9])}">${esc(r[9])}</span></td>
+        <td><div class="act"><a href="form.html?edit=${encodeURIComponent(r[0])}">แก้ไข</a><button data-del="${esc(r[0])}">ลบ</button></div></td></tr>`).join('');
+    }
+    $('tbl').innerHTML=rows.length?h:'';
+    $('empty').style.display=rows.length?'none':''; $('empty').textContent=DATA.list.length?'ไม่พบรายการที่ค้นหา':'ยังไม่มีข้อมูล';
+    $('cnt').textContent=`แสดง ${rows.length} จาก ${DATA.list.length} รายการ (ใหม่สุดอยู่บน)`;
+  }
+  $('fQ').oninput=()=>DATA&&render();
+  $('reload').onclick=load;
+  $('fArea').onchange=load;
+  $('tbl').onclick=e=>{const b=e.target.closest('button[data-del]');if(!b||b.disabled)return;
+    const r=DATA.list.find(x=>x[0]===b.dataset.del); del=r[0];
+    $('dCode').textContent=del;
+    $('dInfo').innerHTML=KIND==='scr'?`${esc(r[3])} · ${esc(r[4])}<br>บันทึก ${esc(r[1])} · ${r[5]} คะแนน (${esc(r[6])})`:`รหัสคัดกรอง ${esc(r[3]||'–')} · ${esc(r[4]||'')}<br>บันทึก ${esc(r[1])} · ร้อยละ ${r[8]} (${esc(r[9])})`;
+    $('dWhySel').value='';$('dWhy').value='';$('dWhy').style.display='none';$('dlg').classList.add('on');};
+  $('dWhySel').onchange=e=>{$('dWhy').style.display=e.target.value==='o'?'':'none'};
+  $('dCancel').onclick=()=>$('dlg').classList.remove('on');
+  $('dOk').onclick=()=>{
+    const why=$('dWhySel').value==='o'?$('dWhy').value.trim():$('dWhySel').value;
+    if(why.length<3){toast('กรุณาระบุเหตุผลการลบ');return}
+    const b=$('dOk');b.disabled=true;b.textContent='กำลังลบ…';
+    google.script.run.withSuccessHandler(()=>{b.disabled=false;b.textContent='ยืนยันลบ';$('dlg').classList.remove('on');toast('ลบ '+del+' แล้ว');load()})
+      .withFailureHandler(e=>{b.disabled=false;b.textContent='ยืนยันลบ';toast('ลบไม่สำเร็จ: '+(e.message||e))}).deleteRecord(KEY,KIND,del,why);
+  };
+
+  google.script.run.withSuccessHandler(u=>{
+    if(!u){STAFF_KEY.clear();location.replace('login.html?next=edit.html');return}
+    ROLE=u; $('who').textContent=u.role==='admin'?'แอดมิน — ทุกพื้นที่':'พื้นที่ '+u.areaId+' — แก้ไข/ลบได้เฉพาะข้อมูลของพื้นที่ตัวเอง';
+    if(u.role==='admin'){
+      google.script.run.withSuccessHandler(l=>{AREAS=l||[];$('fArea').innerHTML='<option value="">ทุกพื้นที่</option>'+AREAS.map(a=>`<option value="${a.id}">${a.id} ${a.tambon?'ต.'+esc(a.tambon)+' ':''}อ.${esc(a.amphoe)}</option>`).join('');
+        $('fArea').value=(qs.get('area')||'').replace(/[^A-Z0-9]/g,'');$('fAreaBox').style.display='';load();}).getAreas('');
+    } else load();
+  }).withFailureHandler(e=>{$('empty').style.display='';$('empty').textContent='เชื่อมต่อไม่สำเร็จ: '+(e.message||e)}).checkKey(KEY);
+})();
+</script>
+</body>
+</html>

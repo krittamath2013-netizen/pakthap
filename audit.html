@@ -165,8 +165,11 @@
 (function(){
   const $=id=>document.getElementById(id);
   const qs=new URLSearchParams(location.search);
-  const preset=(qs.get('area')||'').replace(/[^A-Za-z0-9]/g,'');
+  let preset=(qs.get('area')||'').replace(/[^A-Za-z0-9]/g,'');
   let KEY=(window.STAFF_KEY&&STAFF_KEY.get())||'', ROLE=null, AREAS=[], lockId='';
+  // ?edit=N22-S0001 — เจ้าหน้าที่แก้ไขแบบคัดกรองที่บันทึกแล้ว
+  const EDIT=(qs.get('edit')||'').toUpperCase().replace(/[^A-Z0-9-]/g,'');
+  if(EDIT&&!KEY){location.replace('login.html?next=edit.html');return}
   const radio=n=>{const e=document.querySelector(`#frm input[name="${n}"]:checked`);return e?e.value:''};
   const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),3500)};
   const scrollTo=el=>{try{el.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}};
@@ -221,10 +224,34 @@
     google.script.run.withSuccessHandler(u=>{
       if(!u){KEY='';loadAreas();return}
       ROLE=u; $('staffBar').classList.add('on');
-      $('staffBar').innerHTML=`🔒 โหมดเจ้าหน้าที่ (${u.role==='admin'?'แอดมิน':'พื้นที่ '+u.areaId}) — บันทึกการคัดกรองแทนประชาชน · <a href="scr.html">ดูรายชื่อ / ติดตาม Intervention</a>`;
+      $('staffBar').innerHTML=`🔒 โหมดเจ้าหน้าที่ (${u.role==='admin'?'แอดมิน':'พื้นที่ '+u.areaId}) — บันทึกการคัดกรองแทนประชาชน · <a href="scr.html">ดูรายชื่อ / ติดตาม Intervention</a> · <a href="edit.html">แก้ไข/ลบข้อมูล</a>`;
+      if(EDIT){ startEdit(); return; }
       loadAreas();
     }).withFailureHandler(()=>{KEY='';loadAreas()}).checkKey(KEY);
   } else loadAreas();
+
+  // ----- โหมดแก้ไข -----
+  const setR=(n,v)=>{if(v===''||v==null)return;const e=document.querySelector(`#frm input[name="${n}"][value="${v}"]`);if(e)e.checked=true};
+  function startEdit(){
+    $('staffBar').innerHTML='⏳ กำลังโหลดข้อมูล '+EDIT+'…';
+    google.script.run.withSuccessHandler(r=>{
+      preset=r.areaId; loadAreas();
+      $('name').value=r.name; $('phone').value=r.phone; $('contact').checked=r.contact!==false;
+      $('moo').value=r.moo; $('vil').value=r.villageName; $('c110').value=r.village||'';
+      setR('municipality',r.municipality); setR('sex',r.sex); setR('religion',r.religion);
+      $('sexOther').value=r.sexOther||''; $('sexOther').style.display=r.sex==='5'?'':'none';
+      $('relOther').value=r.religionOther||''; $('relOther').style.display=r.religion==='5'?'':'none';
+      $('edu').value=r.edu; $('eduOther').value=r.eduOther||''; $('eduOther').style.display=r.edu==='10'?'':'none';
+      $('org').value=r.orgType; $('bD').value=r.birthD; $('bM').value=r.birthM; $('bY').value=r.birthY;
+      if($('bY').value!==String(r.birthY)){$('bY').insertAdjacentHTML('beforeend',`<option>${r.birthY}</option>`);$('bY').value=r.birthY;}
+      const a=ageOf(); $('ageTxt').textContent=a===null?'':`· อายุ ${a} ปี`;
+      Object.keys(r.audit||{}).forEach(k=>setR(k,r.audit[k])); skip();
+      $('consent').checked=true; $('secConsent').style.display='none';
+      $('staffBar').innerHTML=`✏️ <b>แก้ไขแบบคัดกรอง ${r.code}</b> · บันทึกเมื่อ ${r.date} · ครั้งที่ ${r.round} — แก้แล้วกด “บันทึกการแก้ไข” · <a href="edit.html">← กลับรายการ</a>`;
+      $('submit').textContent='บันทึกการแก้ไข'; document.title='แก้ไข '+r.code+' — แบบคัดกรอง AUDIT';
+      progress();
+    }).withFailureHandler(e=>{$('staffBar').innerHTML='โหลดข้อมูลไม่สำเร็จ: '+(e.message||e)+' · <a href="edit.html">← กลับรายการ</a>';$('submit').disabled=true}).getRecord(KEY,'scr',EDIT);
+  }
 
   // ----- ตรวจและส่ง -----
   function validate(){
@@ -269,8 +296,10 @@
     if($('hp').value) return;
     if(!validate()) return;
     const b=$('submit'); b.disabled=true; b.textContent='กำลังส่ง…';
-    google.script.run.withSuccessHandler(r=>{
-      b.disabled=false; b.textContent='ส่งแบบคัดกรอง';
+    const label=EDIT?'บันทึกการแก้ไข':'ส่งแบบคัดกรอง';
+    const run=google.script.run.withSuccessHandler(r=>{
+      b.disabled=false; b.textContent=label;
+      if(EDIT&&r.unchanged){toast('ไม่มีข้อมูลที่เปลี่ยนแปลง');return}
       const c=ADV[r.group];
       $('okCode').textContent=r.code;
       $('okRound').textContent=r.round?`· ครั้งที่ ${r.round}`+(r.prevScore!=null?` (ครั้งก่อน ${r.prevScore} คะแนน)`:''):'';
@@ -279,11 +308,13 @@
       $('okAdv').style.background=c[0]; $('okAdv').style.color=c[1];
       $('okAdv').innerHTML=c[3]+(r.group>0?'<br><br>📞 ปรึกษาฟรี <b>สายด่วนเลิกเหล้า 1413</b>':'');
       $('toA2').href='form.html?area='+encodeURIComponent(areaId())+'&ref='+encodeURIComponent(r.code);
+      if(EDIT){$('okRound').textContent='· บันทึกการแก้ไขแล้ว ('+r.changed+' ช่อง)';$('toA2').style.display='none';$('next').style.display='none';$('home').textContent='← กลับรายการแก้ไขข้อมูล';}
       $('ok').classList.add('on');
-    }).withFailureHandler(err=>{b.disabled=false;b.textContent='ส่งแบบคัดกรอง';toast('ส่งไม่สำเร็จ: '+(err.message||err))}).submitScreening(collect());
+    }).withFailureHandler(err=>{b.disabled=false;b.textContent=label;toast('บันทึกไม่สำเร็จ: '+(err.message||err))});
+    if(EDIT) run.updateRecord(KEY,'scr',EDIT,collect()); else run.submitScreening(collect());
   };
   $('next').onclick=()=>{$('ok').classList.remove('on');reset()};
-  $('home').onclick=()=>{location.href=KEY?'scr.html':'./'};
+  $('home').onclick=()=>{location.href=EDIT?'edit.html':KEY?'scr.html':'./'};
   progress();
 })();
 </script>
