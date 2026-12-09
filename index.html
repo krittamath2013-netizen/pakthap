@@ -190,7 +190,8 @@
   }
   /* sidebar */
   .side{background:linear-gradient(180deg,#1f3c88 0%,#14296a 100%);color:#c9d5f2}
-  .brand .logo{background:var(--yellow);color:var(--navy);box-shadow:0 6px 16px rgba(255,199,39,.35)}
+  .brand .logo{background:#fff;color:var(--navy);box-shadow:0 4px 12px rgba(0,0,0,.18);width:auto;min-width:38px;height:42px;padding:3px 6px;border-radius:10px}
+  .brand .logo img{height:36px;width:auto;display:block}
   .brand small{color:#9fb1de}
   .menu .grp{color:#8fa3d6}
   .menu a{color:#d5def5}
@@ -261,7 +262,8 @@
   .pnav .login:hover{background:#3a5fd0}
   .pbrand{display:none}
   body.public .pbrand{display:flex;align-items:center;gap:16px;background:#fff;padding:12px 24px;border-bottom:1px solid #e4eaf5;flex-wrap:wrap}
-  .pbrand .lg{width:64px;height:64px;border-radius:50%;background:conic-gradient(#ffc727 0 25%,#f08a00 0 50%,#e03131 0 75%,#1f3c88 0);display:grid;place-items:center;flex:none}
+  .pbrand .lg{flex:none;display:grid;place-items:center}
+  .pbrand .lg img{height:78px;width:auto;display:block}
   .pbrand .lg span{width:50px;height:50px;border-radius:50%;background:#fff;display:grid;place-items:center;font-family:'Kanit',sans-serif;font-weight:700;color:#1f3c88;font-size:18px}
   .pbrand .nm{flex:1;min-width:260px}
   .pbrand .nm b{display:block;font-family:'Kanit',sans-serif;font-size:34px;line-height:1;font-weight:700;font-style:italic;color:#1f3c88;letter-spacing:-.5px}
@@ -352,7 +354,7 @@
   </div>
 </header>
 <section class="pbrand" id="pTop">
-  <div class="lg"><span>พต</span></div>
+  <div class="lg"><img src="img/logo-assoc.png" alt="สมาคมเครือข่ายหมออนามัยวิชาการ" onerror="this.parentNode.textContent='พต'"></div>
   <div class="nm"><b>พักตับ <em>ยืดชีวิต</em></b><small>ศูนย์ข้อมูลความรอบรู้ด้านสุขภาพ เรื่องเหล้า · เครือข่ายหมออนามัยและระบบสุขภาพปฐมภูมิ</small></div>
   <div class="tag"><i>พักตับ</i> ลด ละ เลิกเหล้า<br><u>ชุมชน</u> จัดการตนเอง<br><s>หมออนามัย</s> สานพลังเครือข่าย</div>
 </section>
@@ -372,7 +374,7 @@
 
 <div class="layout">
   <aside class="side" id="side">
-    <div class="brand"><div class="logo">พต</div><div><b>พักตับ ยืดชีวิต</b><small>ระบบติดตามแบบสำรวจ A2</small></div></div>
+    <div class="brand"><div class="logo"><img src="img/logo-assoc.png" alt="สมาคมเครือข่ายหมออนามัยวิชาการ" onerror="this.parentNode.textContent='พต'"></div><div><b>พักตับ ยืดชีวิต</b><small>ระบบติดตามแบบสำรวจ A2</small></div></div>
     <ul class="menu" id="menu">
       <li class="grp">แดชบอร์ด</li>
       <li><a data-go="secOverview" class="act"><svg class="ic"><use href="#i-home"/></svg>ภาพรวม</a></li>

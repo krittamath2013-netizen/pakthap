@@ -30,6 +30,8 @@
   .fp.page{min-height:100vh;display:flex;flex-direction:column}
   .fp .fp-head{background:#1f3c88;border-bottom:4px solid #ffc727;color:#fff;padding:14px 16px 12px;display:flex;gap:12px;align-items:flex-start}
   .fp .fp-head h1{margin:0;font-size:18px;font-weight:700;flex:1}
+  .fp .fp-logo{flex:none;background:#fff;border-radius:10px;padding:3px 6px;align-self:center}
+  .fp .fp-logo img{height:46px;width:auto;display:block}
   .fp .fp-head p{margin:2px 0 0;font-size:13.5px;opacity:.9;font-weight:400}
   .fp .fp-x{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:8px;width:36px;height:36px;font-size:20px;cursor:pointer;flex:none}
   .fp.page .fp-x{display:none}
@@ -93,6 +95,7 @@
 <div class="fp-overlay" id="fpOverlay"></div>
 <div class="fp" id="fp">
   <div class="fp-head">
+    <div class="fp-logo pub-only"><img src="img/logo-assoc.png" alt="สมาคมเครือข่ายหมออนามัยวิชาการ" onerror="this.parentNode.style.display='none'"></div>
     <h1><span class="staff-only">บันทึกแบบสำรวจ A2</span><span class="pub-only">แบบสอบถามความรอบรู้ด้านสุขภาพ เรื่องเหล้า</span><p>โครงการ “พักตับ ยืดชีวิต” · สำหรับประชาชนอายุ 15 ปีขึ้นไป · ใช้เวลาประมาณ 5–7 นาที</p></h1>
     <button class="fp-x" id="fpClose" aria-label="ปิด">✕</button>
   </div>

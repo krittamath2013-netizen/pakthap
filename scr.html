@@ -18,7 +18,8 @@
   *{box-sizing:border-box}
   body{margin:0;font-family:'IBM Plex Sans Thai',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
   .top{background:var(--navy);color:#fff;border-bottom:4px solid var(--yellow);padding:12px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-  .top .lg{width:38px;height:38px;border-radius:10px;background:var(--yellow);color:var(--navy);display:grid;place-items:center;font-weight:800}
+  .top .lg{min-width:38px;height:40px;padding:3px 6px;border-radius:10px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:800}
+  .top .lg img{height:34px;width:auto;display:block}
   .top h1{margin:0;font-size:18px;font-weight:700;flex:1;min-width:220px}
   .top h1 small{display:block;font-size:12.5px;font-weight:400;opacity:.85}
   .top a,.top button{font:inherit;font-size:14px;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.35);background:transparent;border-radius:999px;padding:6px 14px;cursor:pointer}
@@ -85,7 +86,7 @@
 </head>
 <body>
 <div class="top">
-  <div class="lg">พต</div>
+  <div class="lg"><img src="img/logo-assoc.png" alt="สมาคมเครือข่ายหมออนามัยวิชาการ" onerror="this.parentNode.textContent='พต'"></div>
   <h1>คัดกรองการดื่มสุรา (AUDIT) และติดตาม Intervention<small id="who">กำลังโหลด…</small></h1>
   <a href="dashboard.html">← Dashboard</a>
   <a href="edit.html">✏️ แก้ไข/ลบข้อมูล</a>
